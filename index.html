@@ -1,773 +1,1075 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Himanshu Taxi Service — Fleet Manager</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Himanshu Taxi Service</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
-    body { font-family: 'Inter', sans-serif; background: #f1f5f9; }
-    .sidebar-link.active { background: rgba(255,255,255,0.16); color: #fff; font-weight: 600; }
-    .card-grad { background: linear-gradient(135deg, #0f766e 0%, #0d9488 50%, #0284c7 100%); }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+    body { background-color: #F4F7FA; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding-bottom: 85px; -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .vehicle-card-red { background: linear-gradient(135deg, #E63946 0%, #D90429 100%); }
+    .vehicle-card-green { background: linear-gradient(135deg, #10B981 0%, #059669 100%); }
+    .cat-pill.active-Fuel { border-color: #F59E0B; color: #D97706; background: #FEF3C7; }
+    .cat-pill.active-Service { border-color: #3B82F6; color: #2563EB; background: #DBEAFE; }
+    .cat-pill.active-Repairs { border-color: #EF4444; color: #DC2626; background: #FEE2E2; }
+    .cat-pill.active-Tolls { border-color: #10B981; color: #059669; background: #D1FAE5; }
+    .cat-pill.active-EMI { border-color: #4F46E5; color: #4338CA; background: #E0E7FF; }
+    .cat-pill.active-Others { border-color: #9333EA; color: #7E22CE; background: #F3E8FF; }
   </style>
 </head>
 <body class="text-slate-800">
 
-<!-- ================= LOGIN SCREEN ================= -->
-<div id="loginScreen" class="fixed inset-0 bg-slate-900/95 z-50 flex items-center justify-center p-4">
-  <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center">
-    <div class="w-16 h-16 mx-auto rounded-full bg-amber-400 text-slate-900 font-bold text-xl flex items-center justify-center shadow-md mb-3">
-      HT
-    </div>
-    <h1 class="text-xl font-bold text-slate-900">Himanshu Taxi Service</h1>
-    <p class="text-xs text-slate-500 mb-5">Fleet Income, Expense & Document Manager</p>
-
-    <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="अपना PIN डालें (Owner: 4803)"
-      class="w-full border border-slate-300 rounded-xl px-4 py-3 text-center text-lg tracking-widest mb-3 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-    
-    <button onclick="handleLogin()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 rounded-xl transition">
-      लॉगिन करें
-    </button>
-    <p id="loginErr" class="text-xs text-red-600 mt-2 hidden">गलत PIN! कृपया सही PIN डालें।</p>
-  </div>
-</div>
-
-<!-- ================= MAIN APP ================= -->
-<div id="appShell" class="min-h-screen flex flex-col md:flex-row hidden">
-
-  <!-- MOBILE TOP BAR -->
-  <header class="md:hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur px-4 py-3 flex items-center justify-between shadow-sm">
     <div class="flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-full bg-amber-400 text-slate-900 font-bold text-sm flex items-center justify-center">HT</div>
+      <div class="w-9 h-9 rounded-full bg-yellow-400 flex items-center justify-center font-black text-slate-900 shadow-sm">HT</div>
       <div>
-        <div class="font-bold text-sm leading-tight">Himanshu Taxi</div>
-        <div id="roleBadgeMob" class="text-[10px] text-teal-300">Owner (Full Control)</div>
+        <h1 class="font-bold text-base leading-tight">Himanshu Taxi</h1>
+        <p id="syncStatus" class="text-[11px] text-emerald-600 font-medium">● Ready</p>
       </div>
     </div>
-    <button onclick="toggleSidebar()" class="px-2.5 py-1.5 bg-slate-800 rounded-lg text-xs">मेनू ☰</button>
-  </header>
-
-  <!-- SIDEBAR -->
-  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 w-64 bg-slate-900 text-slate-200 flex flex-col justify-between z-40 transform -translate-x-full md:translate-x-0 transition-transform duration-200">
-    <div>
-      <div class="p-5 border-b border-slate-800 flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full bg-amber-400 text-slate-900 font-bold flex items-center justify-center shadow">HT</div>
-        <div>
-          <div class="font-bold text-white leading-tight">Himanshu Taxi</div>
-          <div id="roleBadge" class="text-xs text-teal-400">Owner (Full Control)</div>
-        </div>
-      </div>
-
-      <nav class="p-3 space-y-1 text-sm">
-        <button onclick="switchTab('dashboard')" class="sidebar-link active w-full text-left px-3.5 py-2.5 rounded-xl flex items-center gap-2.5 hover:bg-slate-800">
-          <span>🏠</span> डैशबोर्ड / गाड़ियाँ
-        </button>
-        <button onclick="switchTab('transactions')" class="sidebar-link w-full text-left px-3.5 py-2.5 rounded-xl flex items-center gap-2.5 hover:bg-slate-800">
-          <span>💰</span> Income & Expense
-        </button>
-        <button onclick="switchTab('reports')" class="sidebar-link w-full text-left px-3.5 py-2.5 rounded-xl flex items-center gap-2.5 hover:bg-slate-800">
-          <span>📊</span> Summary & Reports
-        </button>
-        <button onclick="switchTab('documents')" class="sidebar-link w-full text-left px-3.5 py-2.5 rounded-xl flex items-center gap-2.5 hover:bg-slate-800">
-          <span>📄</span> Documents
-        </button>
-        <a href="https://fastrackerz.co.in/dashboard" target="_blank" class="w-full text-left px-3.5 py-2.5 rounded-xl flex items-center gap-2.5 text-amber-300 hover:bg-slate-800">
-          <span>📍</span> Track Live GPS ↗
-        </a>
-      </nav>
-    </div>
-
-    <div class="p-3 border-t border-slate-800 space-y-2">
-      <div class="px-3 text-[11px] text-slate-400 flex items-center justify-between">
-        <span>Sync Status</span>
-        <span id="syncDot" class="text-emerald-400">● Ready</span>
-      </div>
-      <button onclick="logout()" class="w-full text-left px-3.5 py-2 rounded-xl text-sm text-rose-300 hover:bg-rose-950/50 flex items-center gap-2">
-        <span>🚪</span> Logout
+    <div class="flex items-center gap-2">
+      <button onclick="fetchAllData()" class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 active:scale-95">
+        <i id="syncIcon" class="fa-solid fa-rotate"></i>
+      </button>
+      <button onclick="openModal('settingsModal')" class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 active:scale-95">
+        <i class="fa-solid fa-gear"></i>
       </button>
     </div>
-  </aside>
+  </header>
 
-  <!-- CONTENT AREA -->
-  <main class="flex-1 p-4 md:p-6 overflow-x-hidden">
-    <!-- Top Header -->
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-      <div>
-        <h2 id="pageTitle" class="text-2xl font-bold text-slate-900">Dashboard</h2>
-        <p id="syncMsg" class="text-xs text-slate-500">डेटा सिंक करने के लिए Refresh दबाएँ</p>
+  <!-- ==================== 1. HOME VIEW ==================== -->
+  <main id="view-home" class="p-4 space-y-5">
+    <div class="flex items-center justify-between">
+      <h2 class="text-lg font-bold">My Vehicles</h2>
+      <button onclick="openVehicleModal()" class="px-3.5 py-1.5 rounded-full border border-slate-300 bg-white text-sm font-semibold shadow-sm active:scale-95">
+        + Vehicle
+      </button>
+    </div>
+
+    <!-- Horizontal Vehicle Cards -->
+    <div id="vehicleCardsContainer" class="flex gap-3.5 overflow-x-auto no-scrollbar pb-2"></div>
+
+    <!-- Monthly Profit Summary -->
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-bold text-sm text-slate-500 uppercase tracking-wide">This Month Overview</h3>
+        <span id="currentMonthLabel" class="text-xs font-semibold bg-blue-50 text-blue-600 px-2.5 py-1 rounded-full"></span>
       </div>
-      <div class="flex items-center gap-2">
-        <select id="vehicleFilter" onchange="renderAll()" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm shadow-sm">
-          <option value="ALL">सभी गाड़ियाँ</option>
-        </select>
-        <button onclick="fetchAllData()" class="bg-white hover:bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-medium shadow-sm flex items-center gap-1.5">
-          🔄 Refresh
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-emerald-50 p-2.5 rounded-xl">
+          <p class="text-[11px] text-emerald-700 font-medium">Income</p>
+          <p id="homeMonthIncome" class="font-bold text-emerald-700 text-sm mt-0.5">₹0</p>
+        </div>
+        <div class="bg-red-50 p-2.5 rounded-xl">
+          <p class="text-[11px] text-red-700 font-medium">Expense</p>
+          <p id="homeMonthExpense" class="font-bold text-red-700 text-sm mt-0.5">₹0</p>
+        </div>
+        <div class="bg-blue-50 p-2.5 rounded-xl">
+          <p class="text-[11px] text-blue-700 font-medium">Net Profit</p>
+          <p id="homeMonthProfit" class="font-bold text-blue-700 text-sm mt-0.5">₹0</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Action Cards -->
+    <div class="grid grid-cols-2 gap-3">
+      <button onclick="switchTab('expenses')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-left active:scale-95 transition">
+        <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center mb-2.5">
+          <i class="fa-solid fa-receipt text-lg"></i>
+        </div>
+        <p class="font-bold text-sm">All Expenses</p>
+        <p class="text-xs text-slate-500">Fuel, Repair, EMI</p>
+      </button>
+      <button onclick="switchTab('income')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-left active:scale-95 transition">
+        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-2.5">
+          <i class="fa-solid fa-taxi text-lg"></i>
+        </div>
+        <p class="font-bold text-sm">Daily Trips</p>
+        <p class="text-xs text-slate-500">Corporate & Local</p>
+      </button>
+    </div>
+  </main>
+
+  <!-- ==================== 2. VEHICLE DETAILS VIEW ==================== -->
+  <section id="view-vehicle-details" class="hidden p-4 space-y-5">
+    <div class="flex items-center justify-between">
+      <button onclick="switchTab('home')" class="flex items-center gap-2 font-bold text-slate-700">
+        <i class="fa-solid fa-arrow-left"></i> Vehicle Details
+      </button>
+      <div class="flex gap-2">
+        <button id="vdEditBtn" class="w-9 h-9 rounded-full bg-white shadow-sm border flex items-center justify-center text-blue-600">
+          <i class="fa-solid fa-pen"></i>
+        </button>
+        <button onclick="switchTab('analytics')" class="w-9 h-9 rounded-full bg-white shadow-sm border flex items-center justify-center text-blue-600">
+          <i class="fa-solid fa-chart-simple"></i>
         </button>
       </div>
     </div>
 
-    <!-- ============ TAB 1: DASHBOARD ============ -->
-    <section id="tab-dashboard" class="tab-panel active space-y-5">
-      <!-- KPI Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-          <div class="text-xs text-slate-500 mb-1">Total Income</div>
-          <div id="kpiIncome" class="text-xl md:text-2xl font-bold text-emerald-600">₹0</div>
-        </div>
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-          <div class="text-xs text-slate-500 mb-1">Total Expense</div>
-          <div id="kpiExpense" class="text-xl md:text-2xl font-bold text-rose-600">₹0</div>
-        </div>
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-          <div class="text-xs text-slate-500 mb-1">Net Profit</div>
-          <div id="kpiProfit" class="text-xl md:text-2xl font-bold text-sky-600">₹0</div>
-        </div>
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-          <div class="text-xs text-slate-500 mb-1">Latest Odometer</div>
-          <div id="kpiOdo" class="text-xl md:text-2xl font-bold text-slate-900">0 km</div>
-        </div>
-      </div>
+    <div id="vdCardHolder"></div>
 
-      <!-- Quick Action Buttons -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button onclick="openModal('incomeModal')" class="bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3.5 px-4 rounded-2xl shadow-sm transition flex items-center justify-center gap-2">
-          <span class="text-lg">＋</span> Add Income (ड्यूटी / ट्रिप)
-        </button>
-        <button onclick="openModal('expenseModal')" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-3.5 px-4 rounded-2xl shadow-sm transition flex items-center justify-center gap-2">
-          <span class="text-lg">＋</span> Add Expense (CNG / सर्विस / खर्च)
-        </button>
-      </div>
-
-      <!-- Vehicles List -->
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-800">आपकी गाड़ियाँ</h3>
-        <button onclick="openModal('vehicleModal')" class="text-xs bg-slate-900 text-white px-3 py-1.5 rounded-lg hover:bg-slate-800">+ गाड़ी जोड़ें</button>
-      </div>
-      <div id="vehiclesGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <!-- JS will populate -->
-      </div>
-
-      <!-- Recent Activity -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-          <h3 class="font-bold text-sm text-slate-800">Recent Activities (पिछली 10 एंट्री)</h3>
-          <button onclick="switchTab('transactions')" class="text-xs text-teal-600 font-medium">सभी देखें →</button>
-        </div>
-        <div id="recentList" class="divide-y divide-slate-100 text-sm"></div>
-      </div>
-    </section>
-
-    <!-- ============ TAB 2: INCOME & EXPENSE ============ -->
-    <section id="tab-transactions" class="tab-panel space-y-5">
-      <div class="flex flex-wrap gap-2">
-        <button onclick="openModal('incomeModal')" class="bg-teal-600 text-white px-4 py-2 rounded-xl text-sm font-medium">+ Add Income</button>
-        <button onclick="openModal('expenseModal')" class="bg-sky-600 text-white px-4 py-2 rounded-xl text-sm font-medium">+ Add Expense</button>
-      </div>
-
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-100 font-bold text-sm">Income रिकॉर्ड्स</div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-slate-50 text-slate-500">
-              <tr>
-                <th class="p-3">तारीख</th>
-                <th class="p-3">गाड़ी</th>
-                <th class="p-3">कंपनी</th>
-                <th class="p-3">पिकअप/ड्रॉप</th>
-                <th class="p-3">टोल</th>
-                <th class="p-3">गार्ड</th>
-                <th class="p-3 text-right">कुल Income</th>
-              </tr>
-            </thead>
-            <tbody id="incomeTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-100 font-bold text-sm">Expense रिकॉर्ड्स</div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-slate-50 text-slate-500">
-              <tr>
-                <th class="p-3">तारीख</th>
-                <th class="p-3">गाड़ी</th>
-                <th class="p-3">कैटेगरी</th>
-                <th class="p-3">ओडोमीटर</th>
-                <th class="p-3">Qty</th>
-                <th class="p-3">नोट्स / शॉप</th>
-                <th class="p-3 text-right">अमाउंट</th>
-              </tr>
-            </thead>
-            <tbody id="expenseTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ TAB 3: REPORTS ============ -->
-    <section id="tab-reports" class="tab-panel space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-          <h3 class="font-bold text-sm mb-3">खर्च का बँटवारा (Expense Breakdown)</h3>
-          <div class="h-64 flex items-center justify-center">
-            <canvas id="expensePieChart"></canvas>
+    <!-- EMI Reminder Card -->
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-red-50 text-red-500 flex items-center justify-center"><i class="fa-solid fa-building-columns"></i></div>
+          <div>
+            <p class="font-bold text-sm">EMI Reminder</p>
+            <p id="vdEmiDue" class="text-xs text-red-500 font-medium"></p>
           </div>
         </div>
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-          <h3 class="font-bold text-sm">मुख्य आँकड़े (Summary)</h3>
-          <div class="flex justify-between text-sm py-2 border-b"><span>कुल ट्रिप्स (Income Entries)</span><strong id="repTrips">0</strong></div>
-          <div class="flex justify-between text-sm py-2 border-b"><span>कुल खर्च एंट्री</span><strong id="repExpCount">0</strong></div>
-          <div class="flex justify-between text-sm py-2 border-b"><span>टोटल इनकम</span><strong id="repIncome" class="text-emerald-600">₹0</strong></div>
-          <div class="flex justify-between text-sm py-2 border-b"><span>टोटल खर्च</span><strong id="repExpense" class="text-rose-600">₹0</strong></div>
-          <div class="flex justify-between text-sm py-2"><span>शुद्ध लाभ (Net Profit)</span><strong id="repProfit" class="text-sky-600">₹0</strong></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ TAB 4: DOCUMENTS ============ -->
-    <section id="tab-documents" class="tab-panel space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">गाड़ी और ड्राइवर डॉक्यूमेंट्स</h3>
-        <button onclick="openModal('docModal')" class="bg-teal-600 text-white px-3.5 py-2 rounded-xl text-xs font-semibold">+ डॉक्यूमेंट जोड़ें</button>
-      </div>
-      <div id="docsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
-  </main>
-</div>
-
-<!-- ================= MODAL: ADD INCOME ================= -->
-<div id="incomeModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
-  <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl">
-    <div class="flex justify-between items-center mb-4">
-      <h3 class="font-bold text-lg text-teal-700">+ Add Income (ड्यूटी / ट्रिप)</h3>
-      <button onclick="closeModal('incomeModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
-    </div>
-    <form onsubmit="submitIncome(event)" class="space-y-3 text-sm">
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="text-xs text-slate-500">तारीख</label>
-          <input id="incDate" type="date" required class="w-full border rounded-xl px-3 py-2">
-        </div>
-        <div>
-          <label class="text-xs text-slate-500">गाड़ी</label>
-          <select id="incVehicle" required class="w-full border rounded-xl px-3 py-2"></select>
-        </div>
+        <button onclick="markEmiPaid()" class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold active:scale-95">
+          <i class="fa-regular fa-circle-check"></i> Mark Paid
+        </button>
       </div>
       <div>
-        <label class="text-xs text-slate-500">ट्रिप अमाउंट (₹)</label>
-        <input id="incAmount" type="number" required placeholder="0" class="w-full border rounded-xl px-3 py-2.5 text-lg font-bold text-emerald-700">
-      </div>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="text-xs text-slate-500">पिकअप / ड्रॉप</label>
-          <input id="incPickup" type="text" placeholder="उदा. Dwarka → Noida" class="w-full border rounded-xl px-3 py-2">
+        <div class="flex justify-between text-xs mb-1">
+          <span class="text-slate-500">Loan Progress</span>
+          <span id="vdEmiPct" class="font-bold text-red-500">0% paid</span>
         </div>
-        <div>
-          <label class="text-xs text-slate-500">समय</label>
-          <input id="incTime" type="time" class="w-full border rounded-xl px-3 py-2">
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="vdEmiBar" class="h-full bg-red-500 rounded-full" style="width: 0%"></div>
         </div>
       </div>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="text-xs text-slate-500">एरिया</label>
-          <input id="incArea" type="text" placeholder="Sector 126" class="w-full border rounded-xl px-3 py-2">
-        </div>
-        <div>
-          <label class="text-xs text-slate-500">कंपनी</label>
-          <select id="incCompany" class="w-full border rounded-xl px-3 py-2">
-            <option>AON</option>
-            <option>10B</option>
-            <option>Quinte</option>
-            <option>Ola/Uber</option>
-            <option>Other</option>
-          </select>
-        </div>
+      <div class="grid grid-cols-3 bg-slate-50 rounded-xl p-2.5 text-center text-xs">
+        <div><p id="vdTotalEmi" class="font-bold text-sm">0</p><p class="text-slate-500">Total EMIs</p></div>
+        <div><p id="vdPaidLeft" class="font-bold text-sm">0 / 0</p><p class="text-slate-500">Paid / Left</p></div>
+        <div><p id="vdOdo" class="font-bold text-sm">0 km</p><p class="text-slate-500">Odometer</p></div>
       </div>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="text-xs text-slate-500">Route ID</label>
-          <input id="incRoute" type="text" class="w-full border rounded-xl px-3 py-2">
+    </div>
+
+    <!-- Documents Horizontal Scroll -->
+    <div>
+      <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2.5">Documents & Driver Papers</p>
+      <div id="vdDocsList" class="flex gap-3 overflow-x-auto no-scrollbar pb-2"></div>
+    </div>
+
+    <!-- Maintenance Summary -->
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-red-50 text-red-500 flex items-center justify-center"><i class="fa-solid fa-wrench"></i></div>
+          <div>
+            <p class="font-bold text-sm">Maintenance</p>
+            <p id="vdServiceInfo" class="text-xs text-slate-500"></p>
+          </div>
         </div>
-        <div>
-          <label class="text-xs text-slate-500">Supervisor</label>
-          <input id="incSup" type="text" placeholder="ABHI" class="w-full border rounded-xl px-3 py-2">
-        </div>
+        <button onclick="openExpenseModal(null, 'Service')" class="px-3 py-1.5 rounded-full bg-blue-600 text-white text-xs font-bold">+ Log Service</button>
       </div>
-      <div class="grid grid-cols-3 gap-3">
-        <div>
-          <label class="text-xs text-slate-500">टोल / पार्किंग (₹)</label>
-          <input id="incToll" type="number" value="0" class="w-full border rounded-xl px-3 py-2">
-        </div>
-        <div>
-          <label class="text-xs text-slate-500">गार्ड?</label>
-          <select id="incGuard" class="w-full border rounded-xl px-3 py-2">
-            <option>No</option>
-            <option>Yes</option>
-          </select>
-        </div>
-        <div>
-          <label class="text-xs text-slate-500">गार्ड चार्ज (₹)</label>
-          <input id="incGuardChg" type="number" value="0" class="w-full border rounded-xl px-3 py-2">
-        </div>
+    </div>
+
+    <!-- Cost of Ownership -->
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+      <p class="text-xs font-bold text-slate-400 uppercase">Total Vehicle Expense</p>
+      <p id="vdTotalSpent" class="text-2xl font-black text-emerald-600 mt-1">₹0</p>
+      <button onclick="switchTab('expenses')" class="mt-3 w-full py-3 rounded-full bg-blue-600 text-white font-bold text-sm shadow-md active:scale-95">
+        <i class="fa-solid fa-list-ul mr-1.5"></i> View All Expenses History
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== 3. EXPENSES VIEW ==================== -->
+  <section id="view-expenses" class="hidden p-4 space-y-4">
+    <div class="flex items-center justify-between">
+      <h2 class="text-lg font-bold">All Expenses</h2>
+      <input id="expSearch" oninput="renderExpenses()" type="text" placeholder="Search notes/pump..." class="text-xs bg-white border border-slate-200 rounded-full px-3 py-1.5 w-44 focus:outline-none focus:border-blue-500" />
+    </div>
+
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex justify-between items-center">
+      <div>
+        <p class="text-[11px] font-bold text-slate-400 uppercase">Total Spent</p>
+        <p id="expTotalAmount" class="text-2xl font-black text-slate-900">₹0</p>
       </div>
-      <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 rounded-xl">सेव करें (Save Income)</button>
-    </form>
+      <span id="expTotalCount" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">0 entries</span>
+    </div>
+
+    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="expFilterBar">
+      <button onclick="setExpFilter('All')" class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-600 text-white whitespace-nowrap">All</button>
+      <button onclick="setExpFilter('Fuel')" class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border text-slate-600 whitespace-nowrap">Fuel</button>
+      <button onclick="setExpFilter('Service')" class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border text-slate-600 whitespace-nowrap">Service</button>
+      <button onclick="setExpFilter('Repairs')" class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border text-slate-600 whitespace-nowrap">Repairs</button>
+      <button onclick="setExpFilter('Tolls')" class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border text-slate-600 whitespace-nowrap">Tolls</button>
+      <button onclick="setExpFilter('EMI')" class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border text-slate-600 whitespace-nowrap">EMI</button>
+      <button onclick="setExpFilter('Others')" class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border text-slate-600 whitespace-nowrap">Others</button>
+    </div>
+
+    <div id="expensesListContainer" class="space-y-4"></div>
+  </section>
+
+  <!-- ==================== 4. INCOME / TRIPS VIEW ==================== -->
+  <section id="view-income" class="hidden p-4 space-y-4">
+    <div class="flex items-center justify-between">
+      <h2 class="text-lg font-bold">Income & Trips</h2>
+      <button onclick="openIncomeModal()" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold shadow-sm">+ Add Trip</button>
+    </div>
+
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex justify-between items-center">
+      <div>
+        <p class="text-[11px] font-bold text-slate-400 uppercase">Total Income</p>
+        <p id="incTotalAmount" class="text-2xl font-black text-emerald-600">₹0</p>
+      </div>
+      <span id="incTotalCount" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">0 trips</span>
+    </div>
+
+    <div id="incomeListContainer" class="space-y-3"></div>
+  </section>
+
+  <!-- ==================== 5. ANALYTICS VIEW ==================== -->
+  <section id="view-analytics" class="hidden p-4 space-y-4">
+    <div class="flex items-center justify-between">
+      <h2 class="text-lg font-bold">Expense Analytics</h2>
+      <button onclick="exportCSV()" class="px-3 py-1.5 rounded-full bg-white border text-blue-600 text-xs font-bold shadow-sm">
+        <i class="fa-solid fa-download mr-1"></i> Export
+      </button>
+    </div>
+
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base">Fuel Efficiency (CNG)</h3>
+        <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-600 text-xs font-bold">Fill-to-Fill</span>
+      </div>
+      <p id="anMileage" class="text-3xl font-black text-emerald-600">-- km/kg</p>
+      <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl text-center text-xs">
+        <div><p id="anDist" class="font-bold">0 km</p><p class="text-slate-500">Distance</p></div>
+        <div><p id="anFuelUsed" class="font-bold">0 kg</p><p class="text-slate-500">Fuel Used</p></div>
+        <div><p id="anCostKm" class="font-bold">₹0</p><p class="text-slate-500">Cost/km</p></div>
+      </div>
+      <div>
+        <div class="flex justify-between text-xs mb-1">
+          <span class="font-semibold">Select fuel entries: <span id="sliderVal">5</span></span>
+        </div>
+        <input id="fuelSlider" type="range" min="2" max="20" value="5" oninput="renderAnalytics()" class="w-full accent-emerald-600" />
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+      <h3 class="font-bold text-base mb-3">Cost Distribution</h3>
+      <div class="h-56 flex justify-center"><canvas id="costChart"></canvas></div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+      <h3 class="font-bold text-base mb-3">Monthly Expense Trend</h3>
+      <div class="h-52"><canvas id="trendChart"></canvas></div>
+    </div>
+  </section>
+
+  <!-- ==================== BOTTOM NAVIGATION ==================== -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-3 py-2 flex items-center justify-around z-40">
+    <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center text-blue-600 text-xs font-semibold">
+      <i class="fa-solid fa-house text-lg mb-0.5"></i><span>Home</span>
+    </button>
+    <button onclick="switchTab('income')" id="nav-income" class="nav-btn flex flex-col items-center text-slate-400 text-xs font-semibold">
+      <i class="fa-solid fa-taxi text-lg mb-0.5"></i><span>Trips</span>
+    </button>
+    <button onclick="openModal('quickAddModal')" class="-mt-7 w-14 h-14 rounded-full bg-blue-600 text-white shadow-lg flex items-center justify-center text-2xl active:scale-95 border-4 border-[#F4F7FA]">
+      <i class="fa-solid fa-plus"></i>
+    </button>
+    <button onclick="switchTab('expenses')" id="nav-expenses" class="nav-btn flex flex-col items-center text-slate-400 text-xs font-semibold">
+      <i class="fa-solid fa-wallet text-lg mb-0.5"></i><span>Expenses</span>
+    </button>
+    <button onclick="switchTab('analytics')" id="nav-analytics" class="nav-btn flex flex-col items-center text-slate-400 text-xs font-semibold">
+      <i class="fa-solid fa-chart-pie text-lg mb-0.5"></i><span>Analytics</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Quick Add Choice Modal -->
+  <div id="quickAddModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-3xl p-5 space-y-3">
+      <div class="flex justify-between items-center mb-2">
+        <h3 class="font-bold text-base">Add New Entry</h3>
+        <button onclick="closeModal('quickAddModal')" class="w-8 h-8 rounded-full bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <button onclick="closeModal('quickAddModal'); openExpenseModal();" class="w-full py-3.5 rounded-2xl bg-red-50 text-red-600 font-bold flex items-center justify-center gap-2 border border-red-100">
+        <i class="fa-solid fa-gas-pump"></i> Add New Expense (Fuel / Service / Repair)
+      </button>
+      <button onclick="closeModal('quickAddModal'); openIncomeModal();" class="w-full py-3.5 rounded-2xl bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center gap-2 border border-emerald-100">
+        <i class="fa-solid fa-indian-rupee-sign"></i> Add New Income / Trip
+      </button>
+    </div>
   </div>
-</div>
 
-<!-- ================= MODAL: ADD EXPENSE ================= -->
-<div id="expenseModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
-  <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl">
-    <div class="flex justify-between items-center mb-4">
-      <h3 class="font-bold text-lg text-sky-700">+ Add Expense (खर्च / फ्यूल)</h3>
-      <button onclick="closeModal('expenseModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+  <!-- Add / Edit Expense Modal -->
+  <div id="expenseModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end justify-center overflow-y-auto">
+    <div class="bg-white w-full max-w-md rounded-t-3xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <button onclick="closeModal('expenseModal')" class="w-8 h-8 rounded-full bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
+        <h3 id="expModalTitle" class="font-bold text-base">New Expense</h3>
+        <button type="button" onclick="captureGPS()" id="gpsPinBtn" class="w-8 h-8 rounded-full bg-blue-50 text-blue-600" title="Capture GPS">
+          <i class="fa-solid fa-location-dot"></i>
+        </button>
+      </div>
+      <input type="hidden" id="expId" />
+      <input type="hidden" id="expLat" />
+      <input type="hidden" id="expLng" />
+
+      <div class="grid grid-cols-2 gap-2 bg-blue-50/70 p-3 rounded-2xl">
+        <div>
+          <label class="text-[10px] font-bold text-slate-500 uppercase">Vehicle</label>
+          <select id="expVehicle" onchange="updateLastOdoHint()" class="w-full bg-transparent font-bold text-sm focus:outline-none"></select>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-slate-500 uppercase">Date</label>
+          <input id="expDate" type="date" class="w-full bg-transparent font-bold text-sm focus:outline-none" />
+        </div>
+      </div>
+
+      <div class="text-center py-2">
+        <div class="flex items-center justify-center gap-1">
+          <span class="text-2xl font-bold text-emerald-600">₹</span>
+          <input id="expAmount" type="number" placeholder="0" class="text-4xl font-black text-center w-40 focus:outline-none" />
+        </div>
+        <p class="text-xs text-slate-400 mt-1">Expense Amount</p>
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="expCategoryPills">
+        <button type="button" onclick="selectExpCategory('Fuel')" data-cat="Fuel" class="cat-pill px-3.5 py-1.5 rounded-full border text-xs font-bold whitespace-nowrap">⛽ Fuel</button>
+        <button type="button" onclick="selectExpCategory('Service')" data-cat="Service" class="cat-pill px-3.5 py-1.5 rounded-full border text-xs font-bold whitespace-nowrap">🔧 Service</button>
+        <button type="button" onclick="selectExpCategory('Repairs')" data-cat="Repairs" class="cat-pill px-3.5 py-1.5 rounded-full border text-xs font-bold whitespace-nowrap">🛠️ Repairs</button>
+        <button type="button" onclick="selectExpCategory('Tolls')" data-cat="Tolls" class="cat-pill px-3.5 py-1.5 rounded-full border text-xs font-bold whitespace-nowrap">🛣️ Tolls</button>
+        <button type="button" onclick="selectExpCategory('EMI')" data-cat="EMI" class="cat-pill px-3.5 py-1.5 rounded-full border text-xs font-bold whitespace-nowrap">🏦 EMI</button>
+        <button type="button" onclick="selectExpCategory('Others')" data-cat="Others" class="cat-pill px-3.5 py-1.5 rounded-full border text-xs font-bold whitespace-nowrap">••• Others</button>
+      </div>
+
+      <div id="fuelFields" class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-2xl">
+        <div>
+          <label class="text-xs font-bold text-slate-600">Quantity (kg/L)</label>
+          <input id="expQty" type="number" step="0.01" placeholder="0.0" class="w-full mt-1 p-2 rounded-xl border bg-white font-bold text-sm" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600">Fuel Type</label>
+          <div class="grid grid-cols-2 gap-1 mt-1">
+            <button type="button" id="btnCNG" onclick="setFuelSubType('CNG')" class="py-2 rounded-xl text-xs font-bold bg-blue-600 text-white">CNG</button>
+            <button type="button" id="btnPETROL" onclick="setFuelSubType('PETROL')" class="py-2 rounded-xl text-xs font-bold bg-white border text-slate-600">PETROL</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="serviceFields" class="hidden bg-slate-50 p-3 rounded-2xl space-y-2">
+        <p class="text-xs font-bold text-slate-700">🛢️ Engine oil changed?</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btnOilYes" onclick="setFuelSubType('Engine Oil Changed')" class="py-2 rounded-xl text-xs font-bold bg-white border text-slate-600">Engine Oil Changed</button>
+          <button type="button" id="btnOilNo" onclick="setFuelSubType('Other Items Only')" class="py-2 rounded-xl text-xs font-bold bg-blue-600 text-white">Other Items Only</button>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 p-3 rounded-2xl">
+        <label class="text-xs font-bold text-slate-600">Odometer Reading (km)</label>
+        <input id="expOdo" type="number" placeholder="0" class="w-full mt-1 p-2.5 rounded-xl border bg-white font-bold text-sm" />
+        <p id="lastOdoHint" class="text-[11px] text-slate-500 mt-1">Last reading: 0 km</p>
+      </div>
+
+      <div>
+        <label class="text-xs font-bold text-slate-600">Note / Pump / Shop Name</label>
+        <textarea id="expNotes" rows="2" placeholder="Add note details..." class="w-full mt-1 p-2.5 rounded-xl border bg-slate-50 text-sm"></textarea>
+      </div>
+
+      <p id="gpsStatusText" class="text-[11px] text-blue-600 font-medium"></p>
+
+      <button onclick="saveExpense()" class="w-full py-3.5 rounded-full bg-blue-600 text-white font-bold text-sm shadow-md active:scale-95">
+        Save Expense
+      </button>
     </div>
-    <form onsubmit="submitExpense(event)" class="space-y-3 text-sm">
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="text-xs text-slate-500">तारीख</label>
-          <input id="expDate" type="date" required class="w-full border rounded-xl px-3 py-2">
-        </div>
-        <div>
-          <label class="text-xs text-slate-500">गाड़ी</label>
-          <select id="expVehicle" required class="w-full border rounded-xl px-3 py-2"></select>
-        </div>
-      </div>
-      <div>
-        <label class="text-xs text-slate-500">खर्च अमाउंट (₹)</label>
-        <input id="expAmount" type="number" required placeholder="0" class="w-full border rounded-xl px-3 py-2.5 text-lg font-bold text-rose-700">
-      </div>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="text-xs text-slate-500">कैटेगरी</label>
-          <select id="expCat" class="w-full border rounded-xl px-3 py-2">
-            <option>CNG</option>
-            <option>Petrol</option>
-            <option>Service</option>
-            <option>Maintenance / Parts</option>
-            <option>Toll / Parking</option>
-            <option>EMI</option>
-            <option>Challan</option>
-            <option>Other</option>
-          </select>
-        </div>
-        <div>
-          <label class="text-xs text-slate-500">ओडोमीटर (km)</label>
-          <input id="expOdo" type="number" placeholder="180500" class="w-full border rounded-xl px-3 py-2">
-        </div>
-      </div>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="text-xs text-slate-500">Fuel Qty (kg/L)</label>
-          <input id="expQty" type="number" step="0.01" class="w-full border rounded-xl px-3 py-2">
-        </div>
-        <div>
-          <label class="text-xs text-slate-500">शॉप / पंप का नाम</label>
-          <input id="expShop" type="text" placeholder="IGL / Martin Motors" class="w-full border rounded-xl px-3 py-2">
-        </div>
-      </div>
-      <div>
-        <label class="text-xs text-slate-500">नोट्स</label>
-        <input id="expNotes" type="text" placeholder="कोई जानकारी..." class="w-full border rounded-xl px-3 py-2">
-      </div>
-      <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-3 rounded-xl">सेव करें (Save Expense)</button>
-    </form>
   </div>
-</div>
 
-<!-- ================= MODAL: ADD VEHICLE ================= -->
-<div id="vehicleModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
-  <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl">
-    <div class="flex justify-between items-center mb-4">
-      <h3 class="font-bold text-lg">+ नई गाड़ी जोड़ें</h3>
-      <button onclick="closeModal('vehicleModal')" class="text-slate-400 text-xl">&times;</button>
+  <!-- Expense Detail Popup (View + Map + Edit + Delete) -->
+  <div id="expenseDetailModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-3xl p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 id="edTitle" class="font-bold text-lg">Expense Details</h3>
+        <button onclick="closeModal('expenseDetailModal')" class="w-8 h-8 rounded-full bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="edBody" class="space-y-2 text-sm"></div>
+      <div id="edMapBox" class="hidden bg-blue-50 p-3 rounded-2xl flex items-center justify-between">
+        <span class="text-xs font-bold text-blue-700"><i class="fa-solid fa-location-dot mr-1"></i> GPS Location Saved</span>
+        <a id="edMapLink" href="#" target="_blank" class="px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-bold">Open Maps</a>
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button id="edDeleteBtn" class="w-14 py-3 rounded-2xl bg-red-50 text-red-600 font-bold border border-red-200"><i class="fa-solid fa-trash"></i></button>
+        <button id="edEditBtn" class="flex-1 py-3 rounded-2xl bg-orange-500 text-white font-bold shadow-md">Edit Expense</button>
+      </div>
     </div>
-    <form onsubmit="submitVehicle(event)" class="space-y-3 text-sm">
-      <input id="vehNo" required placeholder="गाड़ी नंबर (उदा. DL1RTC5885)" class="w-full border rounded-xl px-3 py-2 uppercase">
-      <input id="vehModel" required placeholder="मॉडल (उदा. Maruti WagonR Tour H3)" class="w-full border rounded-xl px-3 py-2">
-      <select id="vehFuel" class="w-full border rounded-xl px-3 py-2">
-        <option>Petrol/CNG</option>
-        <option>CNG</option>
-        <option>Petrol</option>
-        <option>Diesel</option>
-        <option>EV</option>
+  </div>
+
+  <!-- Add / Edit Income Modal -->
+  <div id="incomeModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-3xl p-5 space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <h3 id="incModalTitle" class="font-bold text-base">New Trip / Income</h3>
+        <button onclick="closeModal('incomeModal')" class="w-8 h-8 rounded-full bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <input type="hidden" id="incId" />
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-xs font-bold text-slate-500">Vehicle</label>
+          <select id="incVehicle" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm font-bold"></select>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-500">Date</label>
+          <input id="incDate" type="date" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm font-bold" />
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-bold text-slate-500">Company / Platform</label>
+        <select id="incCompany" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm font-bold">
+          <option>Quinte</option><option>Deloitte</option><option>HCL</option><option>AON</option><option>10B</option>
+          <option>Ola</option><option>Uber</option><option>Rapido</option><option>Personal / Outstation</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-xs font-bold text-slate-500">Pickup / Drop Location</label>
+        <input id="incPickupDrop" type="text" placeholder="e.g. Uttam Nagar to Noida Sec 126" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-xs font-bold text-slate-500">Amount (₹)</label>
+          <input id="incAmount" type="number" placeholder="0" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm font-bold" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-500">Trip KM</label>
+          <input id="incKm" type="number" placeholder="0" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm font-bold" />
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-bold text-slate-500">Notes</label>
+        <input id="incNotes" type="text" placeholder="Toll, duty slip no..." class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm" />
+      </div>
+      <button onclick="saveIncome()" class="w-full py-3.5 rounded-full bg-emerald-600 text-white font-bold text-sm shadow-md">Save Income</button>
+    </div>
+  </div>
+
+  <!-- Add / Edit Vehicle Modal -->
+  <div id="vehicleModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-3xl p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <h3 id="vehModalTitle" class="font-bold text-base">Add Vehicle</h3>
+        <button onclick="closeModal('vehicleModal')" class="w-8 h-8 rounded-full bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <input type="hidden" id="vehId" />
+      <input id="vehReg" type="text" placeholder="Registration No (e.g. DL1RTC5885)" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm font-bold uppercase" />
+      <input id="vehModel" type="text" placeholder="Model (e.g. WagonR Tour H3)" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm" />
+      <select id="vehFuel" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm font-bold">
+        <option>Hybrid (CNG + Petrol)</option><option>Petrol</option><option>Diesel</option><option>EV</option>
       </select>
-      <div class="grid grid-cols-2 gap-3">
-        <input id="vehDriver" placeholder="ड्राइवर नाम" class="w-full border rounded-xl px-3 py-2">
-        <input id="vehPhone" placeholder="ड्राइवर फोन" class="w-full border rounded-xl px-3 py-2">
+      <div class="grid grid-cols-2 gap-2">
+        <input id="vehOdo" type="number" placeholder="Current Odometer" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm" />
+        <input id="vehEmiDue" type="text" placeholder="EMI Due (e.g. 18/Jan)" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm" />
       </div>
-      <button type="submit" class="w-full bg-slate-900 text-white font-semibold py-3 rounded-xl">गाड़ी सेव करें</button>
-    </form>
-  </div>
-</div>
-
-<!-- ================= MODAL: ADD DOCUMENT ================= -->
-<div id="docModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
-  <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl">
-    <div class="flex justify-between items-center mb-4">
-      <h3 class="font-bold text-lg">+ डॉक्यूमेंट जोड़ें</h3>
-      <button onclick="closeModal('docModal')" class="text-slate-400 text-xl">&times;</button>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="vehTotalEmi" type="number" placeholder="Total EMIs (48)" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm" />
+        <input id="vehPaidEmi" type="number" placeholder="Paid EMIs (37)" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm" />
+      </div>
+      <div class="flex gap-2">
+        <button id="vehDeleteBtn" onclick="deleteVehicle()" class="hidden px-4 py-3 rounded-full bg-red-50 text-red-600 font-bold"><i class="fa-solid fa-trash"></i></button>
+        <button onclick="saveVehicle()" class="flex-1 py-3 rounded-full bg-blue-600 text-white font-bold text-sm">Save Vehicle</button>
+      </div>
     </div>
-    <form onsubmit="submitDoc(event)" class="space-y-3 text-sm">
-      <select id="docVehicle" required class="w-full border rounded-xl px-3 py-2"></select>
-      <select id="docGroup" class="w-full border rounded-xl px-3 py-2">
-        <option>Insurance</option>
-        <option>PUC</option>
-        <option>Fitness</option>
-        <option>Permit</option>
-        <option>Road Tax</option>
-        <option>Driver DL</option>
-        <option>Other</option>
-      </select>
-      <input id="docName" required placeholder="डॉक्यूमेंट नाम" class="w-full border rounded-xl px-3 py-2">
-      <div>
-        <label class="text-xs text-slate-500">एक्सपायरी डेट</label>
-        <input id="docExpiry" type="date" class="w-full border rounded-xl px-3 py-2">
-      </div>
-      <input id="docLink" placeholder="Google Drive लिंक (वैकल्पिक)" class="w-full border rounded-xl px-3 py-2">
-      <button type="submit" class="w-full bg-teal-600 text-white font-semibold py-3 rounded-xl">डॉक्यूमेंट सेव करें</button>
-    </form>
   </div>
-</div>
 
-<script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbzES-ogIVNPDsv3j-3WlsBQgo24EKl27CqEueOa3Vb3iOUUHcHeSe2BWoAmKmLKn8THKg/exec";
-  let currentPin = localStorage.getItem("hts_pin") || "";
-  let appData = { income: [], expense: [], vehicles: [], documents: [] };
-  let pieChart = null;
+  <!-- Add / Edit Document Modal -->
+  <div id="docModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-3xl p-5 space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 id="docModalTitle" class="font-bold text-base">Document</h3>
+        <button onclick="closeModal('docModal')" class="w-8 h-8 rounded-full bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <input type="hidden" id="docId" />
+      <input id="docName" type="text" placeholder="Document Name (PUC, Insurance, DL, Delhi Tax...)" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm font-bold" />
+      <div>
+        <label class="text-xs font-bold text-slate-500">Expiry Date</label>
+        <input id="docExpiry" type="date" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm font-bold" />
+      </div>
+      <input id="docLink" type="url" placeholder="Google Drive / PDF Link (Optional)" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm" />
+      <a id="docOpenLink" href="#" target="_blank" class="hidden block w-full text-center py-2.5 rounded-full bg-blue-50 text-blue-600 font-bold text-sm">Open PDF / Document</a>
+      <div class="flex gap-2">
+        <button id="docDeleteBtn" onclick="deleteDocument()" class="hidden px-4 py-3 rounded-full bg-red-50 text-red-600 font-bold"><i class="fa-solid fa-trash"></i></button>
+        <button onclick="saveDocument()" class="flex-1 py-3 rounded-full bg-blue-600 text-white font-bold text-sm">Save Document</button>
+      </div>
+    </div>
+  </div>
 
-  // Set default dates
-  const today = new Date().toISOString().split("T")[0];
-  document.addEventListener("DOMContentLoaded", () => {
-    ["incDate","expDate"].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = today; });
-    if (currentPin) {
-      document.getElementById("loginScreen").classList.add("hidden");
-      document.getElementById("appShell").classList.remove("hidden");
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base">Google Sheet Connection</h3>
+        <button onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="text-xs text-slate-500">Your synced Google Apps Script Web App URL:</p>
+      <input id="scriptUrlInput" type="url" class="w-full p-2.5 rounded-xl border bg-slate-50 text-xs" />
+      <button onclick="saveSettings()" class="w-full py-3 rounded-full bg-blue-600 text-white font-bold text-sm">Save & Sync</button>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzES-ogIVNPDsv3j-3WlsBQgo24EKl27CqEueOa3Vb3iOUUHcHeSe2BWoAmKmLKn8THKg/exec';
+    let SCRIPT_URL = localStorage.getItem('HIMANSHU_SCRIPT_URL_V2') || DEFAULT_SCRIPT_URL;
+    let state = { vehicles: [], expenses: [], income: [], documents: [] };
+    let selectedVehicleReg = '';
+    let currentExpFilter = 'All';
+    let currentExpCategory = 'Fuel';
+    let currentSubType = 'CNG';
+    let costChartInstance = null;
+    let trendChartInstance = null;
+
+    window.onload = () => {
+      document.getElementById('scriptUrlInput').value = SCRIPT_URL;
+      document.getElementById('currentMonthLabel').innerText = new Date().toLocaleString('en-US', { month: 'short', year: 'numeric' });
+      fetchAllData();
+    };
+
+    function saveSettings() {
+      SCRIPT_URL = document.getElementById('scriptUrlInput').value.trim() || DEFAULT_SCRIPT_URL;
+      localStorage.setItem('HIMANSHU_SCRIPT_URL_V2', SCRIPT_URL);
+      closeModal('settingsModal');
       fetchAllData();
     }
-  });
 
-  function handleLogin() {
-    const pin = document.getElementById("pinInput").value.trim();
-    if (!pin) return;
-    currentPin = pin;
-    localStorage.setItem("hts_pin", pin);
-    document.getElementById("loginScreen").classList.add("hidden");
-    document.getElementById("appShell").classList.remove("hidden");
-    fetchAllData();
-  }
-
-  function logout() {
-    localStorage.removeItem("hts_pin");
-    location.reload();
-  }
-
-  function toggleSidebar() {
-    document.getElementById("sidebar").classList.toggle("-translate-x-full");
-  }
-
-  function switchTab(tab) {
-    document.querySelectorAll(".tab-panel").forEach(el => el.classList.remove("active"));
-    document.getElementById("tab-" + tab).classList.add("active");
-    document.querySelectorAll(".sidebar-link").forEach(el => el.classList.remove("active"));
-    const titles = { dashboard: "Dashboard", transactions: "Income & Expense", reports: "Summary & Reports", documents: "Documents" };
-    document.getElementById("pageTitle").textContent = titles[tab] || "Dashboard";
-    if (window.innerWidth < 768) document.getElementById("sidebar").classList.add("-translate-x-full");
-    if (tab === "reports") renderChart();
-  }
-
-  function openModal(id) {
-    document.getElementById(id).classList.remove("hidden");
-    document.getElementById(id).classList.add("flex");
-  }
-
-  function closeModal(id) {
-    document.getElementById(id).classList.add("hidden");
-    document.getElementById(id).classList.remove("flex");
-  }
-
- function fetchAllData() {
-  setSync("सिंक हो रहा है...", "text-amber-500");
-  const cbName = "hts_cb_" + Date.now();
-  const script = document.createElement("script");
-
-  window[cbName] = function(json) {
-    delete window[cbName];
-    if (script.parentNode) script.parentNode.removeChild(script);
-
-    if (json && json.status === "success") {
-      appData = json.data || { income: [], expense: [], vehicles: [], documents: [] };
-      const role = json.role === "owner" ? "Owner (Full Control)" : "Driver View";
-      document.getElementById("roleBadge").textContent = role;
-      document.getElementById("roleBadgeMob").textContent = role;
-      setSync("सिंक पूरा हुआ • " + new Date().toLocaleTimeString(), "text-emerald-500");
-      populateVehicleDropdowns();
-      renderAll();
-    } else {
-      setSync("एरर: " + ((json && json.message) || "अमान्य PIN"), "text-rose-500");
+    async function fetchAllData() {
+      if (!SCRIPT_URL) return;
+      setSync('Syncing...', true);
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+        if (data.status === 'success') {
+          state.vehicles = data.vehicles || [];
+          state.expenses = data.expenses || [];
+          state.income = data.income || [];
+          state.documents = data.documents || [];
+          renderAll();
+          setSync('● Synced', false);
+        }
+      } catch (e) {
+        setSync('● Sync Error', false);
+        alert('Sync failed! Check your internet or Apps Script deployment access (Anyone).');
+      }
     }
-  };
 
-  script.onerror = function() {
-    delete window[cbName];
-    if (script.parentNode) script.parentNode.removeChild(script);
-    setSync("Sync error — इंटरनेट या URL चेक करें", "text-rose-500");
-  };
+    async function apiPost(action, sheet, data) {
+      setSync('Saving...', true);
+      try {
+        await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action, sheet, data }) });
+        await fetchAllData();
+      } catch (e) {
+        alert('Error saving data: ' + e);
+        setSync('● Error', false);
+      }
+    }
 
-  script.src = `${API_URL}?pin=${encodeURIComponent(currentPin)}&callback=${cbName}`;
-  document.body.appendChild(script);
-}
-  function setSync(msg, colorClass) {
-    document.getElementById("syncMsg").textContent = msg;
-    const dot = document.getElementById("syncDot");
-    dot.textContent = "● " + (colorClass.includes("emerald") ? "Synced" : colorClass.includes("amber") ? "Syncing" : "Error");
-    dot.className = colorClass;
-  }
+    function setSync(text, spinning) {
+      document.getElementById('syncStatus').innerText = text;
+      document.getElementById('syncIcon').classList.toggle('fa-spin', spinning);
+    }
 
-  function rowsToObjects(rows) {
-    if (!rows || rows.length < 2) return [];
-    const headers = rows[0];
-    return rows.slice(1).map(r => {
-      const obj = {};
-      headers.forEach((h, i) => obj[h] = r[i] ?? "");
-      return obj;
-    });
-  }
-
-  function populateVehicleDropdowns() {
-    let vehicles = rowsToObjects(appData.vehicles).map(v => v["Vehicle Number"]).filter(Boolean);
-    if (vehicles.length === 0) vehicles = ["DL1RTC5885"];
-
-    const filterSel = document.getElementById("vehicleFilter");
-    const prev = filterSel.value;
-    filterSel.innerHTML = `<option value="ALL">सभी गाड़ियाँ</option>` + vehicles.map(v => `<option value="${v}">${v}</option>`).join("");
-    if (vehicles.includes(prev)) filterSel.value = prev;
-
-    ["incVehicle", "expVehicle", "docVehicle"].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.innerHTML = vehicles.map(v => `<option value="${v}">${v}</option>`).join("");
-    });
-  }
-
-  function renderAll() {
-    const filter = document.getElementById("vehicleFilter").value;
-    const match = v => filter === "ALL" || v === filter;
-
-    const incomes = rowsToObjects(appData.income).filter(r => match(r["Vehicle"]));
-    const expenses = rowsToObjects(appData.expense).filter(r => match(r["Vehicle"]));
-    const vehicles = rowsToObjects(appData.vehicles);
-    const docs = rowsToObjects(appData.documents).filter(r => match(r["Vehicle"]));
-
-    const totalInc = incomes.reduce((s, r) => s + Number(r["Total Income"] || r["Amount"] || 0), 0);
-    const totalExp = expenses.reduce((s, r) => s + Number(r["Amount"] || 0), 0);
-    const maxOdo = expenses.reduce((m, r) => Math.max(m, Number(r["Odometer"] || 0)), 0);
-
-    document.getElementById("kpiIncome").textContent = "₹" + totalInc.toLocaleString("en-IN");
-    document.getElementById("kpiExpense").textContent = "₹" + totalExp.toLocaleString("en-IN");
-    document.getElementById("kpiProfit").textContent = "₹" + (totalInc - totalExp).toLocaleString("en-IN");
-    document.getElementById("kpiOdo").textContent = maxOdo.toLocaleString("en-IN") + " km";
-
-    document.getElementById("repTrips").textContent = incomes.length;
-    document.getElementById("repExpCount").textContent = expenses.length;
-    document.getElementById("repIncome").textContent = "₹" + totalInc.toLocaleString("en-IN");
-    document.getElementById("repExpense").textContent = "₹" + totalExp.toLocaleString("en-IN");
-    document.getElementById("repProfit").textContent = "₹" + (totalInc - totalExp).toLocaleString("en-IN");
-
-    // Vehicles Cards
-    const vList = vehicles.length ? vehicles : [{ "Vehicle Number": "DL1RTC5885", "Model": "Maruti Suzuki WagonR Tour H3 (CNG)", "Fuel Type": "Petrol/CNG", "Status": "OK" }];
-    document.getElementById("vehiclesGrid").innerHTML = vList.map(v => `
-      <div class="card-grad rounded-2xl p-5 text-white shadow-md">
-        <div class="flex justify-between items-start mb-4">
-          <div>
-            <div class="text-[11px] uppercase tracking-wider text-teal-100">Commercial Taxi</div>
-            <div class="text-xl font-bold tracking-wide">${v["Vehicle Number"] || ""}</div>
-            <div class="text-xs text-teal-100">${v["Model"] || ""}</div>
-          </div>
-          <span class="text-3xl">🚕</span>
-        </div>
-        <div class="grid grid-cols-4 gap-2 bg-white/15 rounded-xl p-2.5 text-center text-[11px]">
-          <div><div class="text-teal-100">SERVICE</div><div class="font-bold">OK</div></div>
-          <div><div class="text-teal-100">FUEL</div><div class="font-bold">${v["Fuel Type"] || "CNG"}</div></div>
-          <div><div class="text-teal-100">INSURANCE</div><div class="font-bold">OK</div></div>
-          <div><div class="text-teal-100">PUC</div><div class="font-bold">OK</div></div>
-        </div>
-      </div>
-    `).join("");
-
-    // Recent List
-    const combined = [
-      ...incomes.map(r => ({ type: "IN", date: r["Date"], title: `${r["Company"] || "Trip"} • ${r["Pickup/Drop"] || ""}`, veh: r["Vehicle"], amt: Number(r["Total Income"] || r["Amount"] || 0) })),
-      ...expenses.map(r => ({ type: "OUT", date: r["Date"], title: `${r["Category"] || "Expense"} • ${r["Shop Name"] || r["Notes"] || ""}`, veh: r["Vehicle"], amt: Number(r["Amount"] || 0) }))
-    ].reverse().slice(0, 10);
-
-    document.getElementById("recentList").innerHTML = combined.length ? combined.map(i => `
-      <div class="px-4 py-3 flex items-center justify-between">
-        <div>
-          <div class="font-medium text-slate-800">${i.title}</div>
-          <div class="text-[11px] text-slate-500">${i.date} • ${i.veh}</div>
-        </div>
-        <div class="font-bold ${i.type === "IN" ? "text-emerald-600" : "text-rose-600"}">
-          ${i.type === "IN" ? "+" : "-"}₹${i.amt.toLocaleString("en-IN")}
-        </div>
-      </div>
-    `).join("") : `<div class="p-6 text-center text-slate-400 text-xs">अभी कोई एंट्री नहीं है। ऊपर से + Add Income या + Add Expense दबाएँ।</div>`;
-
-    // Income Table
-    document.getElementById("incomeTableBody").innerHTML = incomes.slice().reverse().map(r => `
-      <tr>
-        <td class="p-3 whitespace-nowrap">${r["Date"] || ""}</td>
-        <td class="p-3 font-medium">${r["Vehicle"] || ""}</td>
-        <td class="p-3">${r["Company"] || ""}</td>
-        <td class="p-3">${r["Pickup/Drop"] || ""}</td>
-        <td class="p-3">₹${r["Toll/Parking"] || 0}</td>
-        <td class="p-3">${r["Guard"] || "No"}</td>
-        <td class="p-3 text-right font-bold text-emerald-600">₹${r["Total Income"] || r["Amount"] || 0}</td>
-      </tr>
-    `).join("") || `<tr><td colspan="7" class="p-5 text-center text-slate-400">कोई Income रिकॉर्ड नहीं</td></tr>`;
-
-    // Expense Table
-    document.getElementById("expenseTableBody").innerHTML = expenses.slice().reverse().map(r => `
-      <tr>
-        <td class="p-3 whitespace-nowrap">${r["Date"] || ""}</td>
-        <td class="p-3 font-medium">${r["Vehicle"] || ""}</td>
-        <td class="p-3">${r["Category"] || ""}</td>
-        <td class="p-3">${r["Odometer"] || "-"}</td>
-        <td class="p-3">${r["Fuel Qty"] || "-"}</td>
-        <td class="p-3">${r["Shop Name"] || r["Notes"] || ""}</td>
-        <td class="p-3 text-right font-bold text-rose-600">₹${r["Amount"] || 0}</td>
-      </tr>
-    `).join("") || `<tr><td colspan="7" class="p-5 text-center text-slate-400">कोई Expense रिकॉर्ड नहीं</td></tr>`;
-
-    // Docs Grid
-    document.getElementById("docsGrid").innerHTML = docs.length ? docs.map(d => `
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="flex justify-between items-start">
-          <div>
-            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-teal-50 text-teal-700">${d["Doc Group"] || "Doc"}</span>
-            <h4 class="font-bold mt-1.5 text-sm">${d["Doc Name"] || ""}</h4>
-            <p class="text-xs text-slate-500">${d["Vehicle"] || ""}</p>
-          </div>
-          <span class="text-xs font-semibold text-emerald-600">${d["Status"] || "Active"}</span>
-        </div>
-        <div class="mt-3 pt-2 border-t flex justify-between items-center text-xs">
-          <span class="text-slate-500">Expiry: <strong>${d["Expiry Date"] || "N/A"}</strong></span>
-          ${d["Drive File Link"] ? `<a href="${d["Drive File Link"]}" target="_blank" class="text-sky-600 font-semibold">देखें ↗</a>` : ""}
-        </div>
-      </div>
-    `).join("") : `<div class="col-span-full bg-white p-8 rounded-2xl border border-dashed text-center text-slate-400 text-sm">अभी कोई डॉक्यूमेंट नहीं जोड़ा गया है।</div>`;
-
-    renderChart();
-  }
-
-  function renderChart() {
-    const ctx = document.getElementById("expensePieChart");
-    if (!ctx) return;
-    const expenses = rowsToObjects(appData.expense);
-    const map = {};
-    expenses.forEach(e => {
-      const k = e["Category"] || "Other";
-      map[k] = (map[k] || 0) + Number(e["Amount"] || 0);
-    });
-    const labels = Object.keys(map);
-    const data = Object.values(map);
-    if (pieChart) pieChart.destroy();
-    pieChart = new Chart(ctx, {
-      type: "doughnut",
-      data: {
-        labels: labels.length ? labels : ["कोई डेटा नहीं"],
-        datasets: [{
-          data: data.length ? data : [1],
-          backgroundColor: ["#0d9488", "#0284c7", "#f59e0b", "#ef4444", "#8b5cf6", "#64748b"]
-        }]
-      },
-      options: { responsive: true, maintainAspectRatio: false }
-    });
-  }
-
-  async function postData(payload, modalId) {
-    setSync("सेव हो रहा है...", "text-amber-500");
-    try {
-      await fetch(API_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pin: currentPin, ...payload })
+    function switchTab(tab) {
+      ['home', 'vehicle-details', 'expenses', 'income', 'analytics'].forEach(v => {
+        document.getElementById('view-' + v).classList.add('hidden');
       });
-      closeModal(modalId);
-      setTimeout(fetchAllData, 1200);
-    } catch (e) {
-      alert("सेव करने में दिक्कत आई। इंटरनेट चेक करें।");
+      document.getElementById('view-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.replace('text-blue-600', 'text-slate-400'));
+      const nav = document.getElementById('nav-' + tab);
+      if (nav) nav.classList.replace('text-slate-400', 'text-blue-600');
+      if (tab === 'analytics') renderAnalytics();
     }
-  }
 
-  function submitIncome(e) {
-    e.preventDefault();
-    const amt = Number(document.getElementById("incAmount").value || 0);
-    const toll = Number(document.getElementById("incToll").value || 0);
-    const guardChg = Number(document.getElementById("incGuardChg").value || 0);
-    postData({
-      action: "addIncome",
-      date: document.getElementById("incDate").value,
-      vehicle: document.getElementById("incVehicle").value,
-      amount: amt,
-      pickup: document.getElementById("incPickup").value,
-      time: document.getElementById("incTime").value,
-      area: document.getElementById("incArea").value,
-      company: document.getElementById("incCompany").value,
-      routeId: document.getElementById("incRoute").value,
-      supervisor: document.getElementById("incSup").value,
-      tollParking: toll,
-      guard: document.getElementById("incGuard").value,
-      guardCharge: guardChg,
-      totalIncome: amt + toll + guardChg
-    }, "incomeModal");
-  }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-  function submitExpense(e) {
-    e.preventDefault();
-    postData({
-      action: "addExpense",
-      date: document.getElementById("expDate").value,
-      vehicle: document.getElementById("expVehicle").value,
-      amount: Number(document.getElementById("expAmount").value || 0),
-      category: document.getElementById("expCat").value,
-      odometer: document.getElementById("expOdo").value,
-      fuelQty: document.getElementById("expQty").value,
-      shopName: document.getElementById("expShop").value,
-      notes: document.getElementById("expNotes").value
-    }, "expenseModal");
-  }
+    function renderAll() {
+      renderHome();
+      renderExpenses();
+      renderIncome();
+      if (selectedVehicleReg) openVehicleDetails(selectedVehicleReg, false);
+    }
 
-  function submitVehicle(e) {
-    e.preventDefault();
-    postData({
-      action: "addVehicle",
-      vehicleNumber: document.getElementById("vehNo").value.toUpperCase(),
-      model: document.getElementById("vehModel").value,
-      fuelType: document.getElementById("vehFuel").value,
-      driverName: document.getElementById("vehDriver").value,
-      driverPhone: document.getElementById("vehPhone").value,
-      status: "OK"
-    }, "vehicleModal");
-  }
+    function daysLeft(dateStr) {
+      if (!dateStr) return null;
+      return Math.ceil((new Date(dateStr) - new Date()) / (1000 * 60 * 60 * 24));
+    }
 
-  function submitDoc(e) {
-    e.preventDefault();
-    postData({
-      action: "addDocument",
-      vehicle: document.getElementById("docVehicle").value,
-      docGroup: document.getElementById("docGroup").value,
-      docName: document.getElementById("docName").value,
-      expiryDate: document.getElementById("docExpiry").value,
-      driveLink: document.getElementById("docLink").value,
-      status: "Active"
-    }, "docModal");
-  }
-</script>
+    function renderHome() {
+      const box = document.getElementById('vehicleCardsContainer');
+      if (state.vehicles.length === 0) {
+        box.innerHTML = `<div onclick="openVehicleModal()" class="w-full p-6 rounded-2xl border-2 border-dashed border-slate-300 text-center text-slate-500 font-semibold">+ Tap to add your first vehicle (e.g. DL1RTC5885)</div>`;
+      } else {
+        box.innerHTML = state.vehicles.map((v, idx) => {
+          const docs = state.documents.filter(d => d.vehicle === v.regNo);
+          const ins = docs.find(d => d.name.toLowerCase().includes('insur'));
+          const puc = docs.find(d => d.name.toLowerCase().includes('puc'));
+          const insDays = ins ? daysLeft(ins.expiryDate) : '--';
+          const pucDays = puc ? daysLeft(puc.expiryDate) : '--';
+          const bg = idx % 2 === 0 ? 'vehicle-card-red' : 'vehicle-card-green';
+          return `
+            <div onclick="openVehicleDetails('${v.regNo}', true)" class="${bg} min-w-[85%] rounded-3xl p-5 text-white shadow-md active:scale-[0.98] transition cursor-pointer">
+              <div class="flex justify-between items-start">
+                <div>
+                  <h3 class="text-xl font-black tracking-wide">${v.regNo}</h3>
+                  <p class="text-xs opacity-90">${v.model || 'Commercial Cab'}</p>
+                  <p class="text-xs mt-1.5 bg-black/20 inline-block px-2.5 py-0.5 rounded-full">EMI Due: ${v.emiDueDate || 'Not set'}</p>
+                </div>
+                <i class="fa-solid fa-car-side text-4xl opacity-80"></i>
+              </div>
+              <div class="grid grid-cols-3 gap-2 mt-5 pt-3 border-t border-white/20 text-center">
+                <div><p class="text-[10px] opacity-80">ODOMETER</p><p class="font-bold text-sm">${v.odometer || 0}</p></div>
+                <div><p class="text-[10px] opacity-80">INSURANCE</p><p class="font-bold text-sm">${insDays === '--' ? '--' : (insDays < 0 ? 'EXP' : insDays + 'd')}</p></div>
+                <div><p class="text-[10px] opacity-80">PUC</p><p class="font-bold text-sm">${pucDays === '--' ? '--' : (pucDays < 0 ? 'EXP' : pucDays + 'd')}</p></div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      const now = new Date();
+      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const mInc = state.income.filter(i => String(i.date).startsWith(ym)).reduce((s, x) => s + Number(x.amount || 0), 0);
+      const mExp = state.expenses.filter(e => String(e.date).startsWith(ym)).reduce((s, x) => s + Number(x.amount || 0), 0);
+      document.getElementById('homeMonthIncome').innerText = '₹' + mInc.toLocaleString('en-IN');
+      document.getElementById('homeMonthExpense').innerText = '₹' + mExp.toLocaleString('en-IN');
+      document.getElementById('homeMonthProfit').innerText = '₹' + (mInc - mExp).toLocaleString('en-IN');
+    }
+
+    function openVehicleDetails(regNo, navigate = true) {
+      selectedVehicleReg = regNo;
+      const v = state.vehicles.find(x => x.regNo === regNo);
+      if (!v) return;
+      if (navigate) switchTab('vehicle-details');
+
+      document.getElementById('vdEditBtn').onclick = () => openVehicleModal(v);
+      document.getElementById('vdCardHolder').innerHTML = `
+        <div class="vehicle-card-red rounded-3xl p-5 text-white shadow-md">
+          <h3 class="text-2xl font-black">${v.regNo}</h3>
+          <p class="text-xs opacity-90">${v.model || ''} • ${v.fuelType || ''}</p>
+        </div>`;
+
+      const totalEmi = Number(v.totalEmi || 0);
+      const paidEmi = Number(v.paidEmi || 0);
+      const pct = totalEmi > 0 ? Math.round((paidEmi / totalEmi) * 100) : 0;
+      document.getElementById('vdEmiDue').innerText = 'Due: ' + (v.emiDueDate || 'Not set');
+      document.getElementById('vdEmiPct').innerText = pct + '% paid';
+      document.getElementById('vdEmiBar').style.width = pct + '%';
+      document.getElementById('vdTotalEmi').innerText = totalEmi;
+      document.getElementById('vdPaidLeft').innerText = `${paidEmi} / ${Math.max(0, totalEmi - paidEmi)}`;
+      document.getElementById('vdOdo').innerText = Number(v.odometer || 0).toLocaleString('en-IN') + ' km';
+
+      const docs = state.documents.filter(d => d.vehicle === regNo);
+      const docHtml = docs.map(d => {
+        const dl = daysLeft(d.expiryDate);
+        const badge = dl < 0 ? `<span class="bg-red-50 text-red-600 px-2 py-0.5 rounded-full text-[10px] font-bold">Expired</span>`
+                             : `<span class="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full text-[10px] font-bold">${dl} days</span>`;
+        return `
+          <div onclick='openDocModal(${JSON.stringify(d)})' class="min-w-[130px] bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between h-32 cursor-pointer">
+            <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-file-lines"></i></div>
+            <p class="font-bold text-xs leading-snug">${d.name}</p>
+            <div>${badge}</div>
+          </div>`;
+      }).join('');
+      document.getElementById('vdDocsList').innerHTML = docHtml + `
+        <div onclick="openDocModal()" class="min-w-[120px] bg-blue-50/50 p-3.5 rounded-2xl border-2 border-dashed border-blue-300 flex flex-col items-center justify-center h-32 text-blue-600 cursor-pointer">
+          <i class="fa-solid fa-plus text-xl mb-1"></i>
+          <p class="font-bold text-xs text-center">Add New<br/>Document</p>
+        </div>`;
+
+      const vExp = state.expenses.filter(e => e.vehicle === regNo);
+      const totalSpent = vExp.reduce((s, e) => s + Number(e.amount || 0), 0);
+      document.getElementById('vdTotalSpent').innerText = '₹' + totalSpent.toLocaleString('en-IN');
+      document.getElementById('vdServiceInfo').innerText = `Updated Odometer: ${v.odometer || 0} km`;
+    }
+
+    async function markEmiPaid() {
+      const v = state.vehicles.find(x => x.regNo === selectedVehicleReg);
+      if (!v) return;
+      v.paidEmi = Number(v.paidEmi || 0) + 1;
+      await apiPost('update', 'Vehicles', v);
+    }
+
+    function setExpFilter(cat) {
+      currentExpFilter = cat;
+      document.querySelectorAll('.exp-filter-btn').forEach(b => {
+        const active = b.innerText === cat;
+        b.className = `exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${active ? 'bg-blue-600 text-white' : 'bg-white border text-slate-600'}`;
+      });
+      renderExpenses();
+    }
+
+    function renderExpenses() {
+      const q = (document.getElementById('expSearch').value || '').toLowerCase();
+      let list = state.expenses.filter(e => {
+        if (currentExpFilter !== 'All' && e.category !== currentExpFilter) return false;
+        if (q && !`${e.notes} ${e.vehicle} ${e.category} ${e.subType}`.toLowerCase().includes(q)) return false;
+        return true;
+      }).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      const total = list.reduce((s, e) => s + Number(e.amount || 0), 0);
+      document.getElementById('expTotalAmount').innerText = '₹' + total.toLocaleString('en-IN');
+      document.getElementById('expTotalCount').innerText = list.length + ' entries';
+
+      const groups = {};
+      list.forEach(e => {
+        const d = new Date(e.date);
+        const key = isNaN(d) ? 'Other' : d.toLocaleString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(e);
+      });
+
+      const container = document.getElementById('expensesListContainer');
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-center text-slate-400 text-sm py-8">No expenses found.</p>`;
+        return;
+      }
+
+      container.innerHTML = Object.keys(groups).map(month => {
+        const items = groups[month];
+        const mTotal = items.reduce((s, x) => s + Number(x.amount || 0), 0);
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-400 mb-2 px-1">
+              <span>${month} (${items.length})</span>
+              <span>₹${mTotal.toLocaleString('en-IN')}</span>
+            </div>
+            <div class="space-y-2.5">
+              ${items.map(e => {
+                let color = 'bg-purple-100 text-purple-600';
+                let icon = 'fa-receipt';
+                if (e.category === 'Fuel' && e.subType === 'CNG') { color = 'bg-emerald-100 text-emerald-600'; icon = 'fa-gas-pump'; }
+                else if (e.category === 'Fuel') { color = 'bg-orange-100 text-orange-600'; icon = 'fa-gas-pump'; }
+                else if (e.category === 'Repairs') { color = 'bg-red-100 text-red-600'; icon = 'fa-screwdriver-wrench'; }
+                else if (e.category === 'Service') { color = 'bg-blue-100 text-blue-600'; icon = 'fa-wrench'; }
+                else if (e.category === 'Tolls') { color = 'bg-teal-100 text-teal-600'; icon = 'fa-road'; }
+                return `
+                  <div onclick='openExpenseDetail(${JSON.stringify(e)})' class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between active:scale-[0.98] cursor-pointer">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 rounded-xl ${color} flex items-center justify-center"><i class="fa-solid ${icon}"></i></div>
+                      <div>
+                        <p class="font-bold text-sm">${e.category} ${e.subType ? '• ' + e.subType : ''}</p>
+                        <p class="text-[11px] text-slate-500">${e.date} • ${e.vehicle} ${e.odometer ? '• ' + e.odometer + ' km' : ''}</p>
+                        ${e.notes ? `<p class="text-[11px] text-slate-400 truncate max-w-[180px]">${e.notes}</p>` : ''}
+                      </div>
+                    </div>
+                    <div class="text-right">
+                      <p class="font-black text-sm">₹${Number(e.amount).toLocaleString('en-IN')}</p>
+                      ${e.qty ? `<p class="text-[10px] text-slate-400">${e.qty} ${e.subType === 'CNG' ? 'kg' : 'L'}</p>` : ''}
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openExpenseModal(exp = null, defaultCat = 'Fuel') {
+      populateVehicleSelects();
+      document.getElementById('expModalTitle').innerText = exp ? 'Edit Expense' : 'New Expense';
+      document.getElementById('expId').value = exp ? exp.id : '';
+      document.getElementById('expVehicle').value = exp ? exp.vehicle : (selectedVehicleReg || (state.vehicles[0]?.regNo || ''));
+      document.getElementById('expDate').value = exp ? exp.date : new Date().toISOString().split('T')[0];
+      document.getElementById('expAmount').value = exp ? exp.amount : '';
+      document.getElementById('expQty').value = exp ? exp.qty : '';
+      document.getElementById('expOdo').value = exp ? exp.odometer : '';
+      document.getElementById('expNotes').value = exp ? exp.notes : '';
+      document.getElementById('expLat').value = exp ? exp.lat : '';
+      document.getElementById('expLng').value = exp ? exp.lng : '';
+      selectExpCategory(exp ? exp.category : defaultCat);
+      if (exp && exp.subType) setFuelSubType(exp.subType);
+      updateLastOdoHint();
+      if (!exp) captureGPS();
+      openModal('expenseModal');
+    }
+
+    function selectExpCategory(cat) {
+      currentExpCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(p => {
+        p.className = 'cat-pill px-3.5 py-1.5 rounded-full border text-xs font-bold whitespace-nowrap ' + (p.dataset.cat === cat ? 'active-' + cat : 'bg-white text-slate-600');
+      });
+      document.getElementById('fuelFields').classList.toggle('hidden', cat !== 'Fuel');
+      document.getElementById('serviceFields').classList.toggle('hidden', cat !== 'Service');
+      if (cat === 'Fuel') setFuelSubType('CNG');
+      else if (cat === 'Service') setFuelSubType('Other Items Only');
+      else currentSubType = '';
+    }
+
+    function setFuelSubType(sub) {
+      currentSubType = sub;
+      if (currentExpCategory === 'Fuel') {
+        document.getElementById('btnCNG').className = sub === 'CNG' ? 'py-2 rounded-xl text-xs font-bold bg-blue-600 text-white' : 'py-2 rounded-xl text-xs font-bold bg-white border text-slate-600';
+        document.getElementById('btnPETROL').className = sub === 'PETROL' ? 'py-2 rounded-xl text-xs font-bold bg-blue-600 text-white' : 'py-2 rounded-xl text-xs font-bold bg-white border text-slate-600';
+      } else if (currentExpCategory === 'Service') {
+        document.getElementById('btnOilYes').className = sub === 'Engine Oil Changed' ? 'py-2 rounded-xl text-xs font-bold bg-blue-600 text-white' : 'py-2 rounded-xl text-xs font-bold bg-white border text-slate-600';
+        document.getElementById('btnOilNo').className = sub === 'Other Items Only' ? 'py-2 rounded-xl text-xs font-bold bg-blue-600 text-white' : 'py-2 rounded-xl text-xs font-bold bg-white border text-slate-600';
+      }
+    }
+
+    function updateLastOdoHint() {
+      const reg = document.getElementById('expVehicle').value;
+      const v = state.vehicles.find(x => x.regNo === reg);
+      document.getElementById('lastOdoHint').innerText = `Last reading: ${v?.odometer || 0} km`;
+    }
+
+    function captureGPS() {
+      const st = document.getElementById('gpsStatusText');
+      if (!navigator.geolocation) return;
+      st.innerText = '📍 Getting GPS location...';
+      navigator.geolocation.getCurrentPosition(pos => {
+        document.getElementById('expLat').value = pos.coords.latitude.toFixed(6);
+        document.getElementById('expLng').value = pos.coords.longitude.toFixed(6);
+        st.innerText = `📍 Location locked (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)})`;
+      }, () => { st.innerText = ''; });
+    }
+
+    async function saveExpense() {
+      const id = document.getElementById('expId').value;
+      const payload = {
+        id: id || Date.now().toString(),
+        date: document.getElementById('expDate').value,
+        vehicle: document.getElementById('expVehicle').value,
+        category: currentExpCategory,
+        subType: currentSubType,
+        amount: document.getElementById('expAmount').value,
+        qty: document.getElementById('expQty').value,
+        odometer: document.getElementById('expOdo').value,
+        notes: document.getElementById('expNotes').value,
+        lat: document.getElementById('expLat').value,
+        lng: document.getElementById('expLng').value
+      };
+      if (!payload.amount) return alert('Please enter amount');
+      closeModal('expenseModal');
+      await apiPost(id ? 'update' : 'add', 'Expenses', payload);
+    }
+
+    function openExpenseDetail(e) {
+      document.getElementById('edTitle').innerText = `${e.category} ${e.subType ? '(' + e.subType + ')' : ''}`;
+      document.getElementById('edBody').innerHTML = `
+        <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Amount</span><span class="font-black text-base">₹${e.amount}</span></div>
+        <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Vehicle</span><span class="font-bold">${e.vehicle}</span></div>
+        <div class="flex justify-between py-1 border-b"><span class="text-slate-500">Date</span><span class="font-bold">${e.date}</span></div>
+        ${e.qty ? `<div class="flex justify-between py-1 border-b"><span class="text-slate-500">Quantity</span><span class="font-bold">${e.qty}</span></div>` : ''}
+        ${e.odometer ? `<div class="flex justify-between py-1 border-b"><span class="text-slate-500">Odometer</span><span class="font-bold">${e.odometer} km</span></div>` : ''}
+        ${e.notes ? `<div class="py-1"><span class="text-slate-500 block">Notes</span><span class="font-medium">${e.notes}</span></div>` : ''}
+      `;
+      const mapBox = document.getElementById('edMapBox');
+      if (e.lat && e.lng) {
+        mapBox.classList.remove('hidden');
+        document.getElementById('edMapLink').href = `https://www.google.com/maps?q=${e.lat},${e.lng}`;
+      } else {
+        mapBox.classList.add('hidden');
+      }
+      document.getElementById('edEditBtn').onclick = () => { closeModal('expenseDetailModal'); openExpenseModal(e); };
+      document.getElementById('edDeleteBtn').onclick = async () => {
+        if (confirm('Delete this expense?')) {
+          closeModal('expenseDetailModal');
+          await apiPost('delete', 'Expenses', { id: e.id });
+        }
+      };
+      openModal('expenseDetailModal');
+    }
+
+    function renderIncome() {
+      const list = [...state.income].sort((a, b) => new Date(b.date) - new Date(a.date));
+      const total = list.reduce((s, i) => s + Number(i.amount || 0), 0);
+      document.getElementById('incTotalAmount').innerText = '₹' + total.toLocaleString('en-IN');
+      document.getElementById('incTotalCount').innerText = list.length + ' trips';
+
+      const container = document.getElementById('incomeListContainer');
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-center text-slate-400 text-sm py-8">No trips added yet.</p>`;
+        return;
+      }
+      container.innerHTML = list.map(i => `
+        <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+          <div onclick='openIncomeModal(${JSON.stringify(i)})' class="flex-1 cursor-pointer">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold">${i.company}</span>
+              <span class="text-[11px] text-slate-400">${i.date} • ${i.vehicle}</span>
+            </div>
+            <p class="font-bold text-sm mt-1">${i.pickupDrop || 'Daily Duty'}</p>
+            ${i.notes ? `<p class="text-[11px] text-slate-500">${i.notes}</p>` : ''}
+          </div>
+          <div class="text-right pl-2">
+            <p class="font-black text-emerald-600 text-base">₹${Number(i.amount).toLocaleString('en-IN')}</p>
+            <div class="flex gap-2 justify-end mt-1">
+              <button onclick='openIncomeModal(${JSON.stringify(i)})' class="text-blue-500 text-xs"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="deleteIncome('${i.id}')" class="text-red-500 text-xs"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    function openIncomeModal(inc = null) {
+      populateVehicleSelects();
+      document.getElementById('incModalTitle').innerText = inc ? 'Edit Trip / Income' : 'New Trip / Income';
+      document.getElementById('incId').value = inc ? inc.id : '';
+      document.getElementById('incVehicle').value = inc ? inc.vehicle : (state.vehicles[0]?.regNo || '');
+      document.getElementById('incDate').value = inc ? inc.date : new Date().toISOString().split('T')[0];
+      document.getElementById('incCompany').value = inc ? inc.company : 'Quinte';
+      document.getElementById('incPickupDrop').value = inc ? inc.pickupDrop : '';
+      document.getElementById('incAmount').value = inc ? inc.amount : '';
+      document.getElementById('incKm').value = inc ? inc.km : '';
+      document.getElementById('incNotes').value = inc ? inc.notes : '';
+      openModal('incomeModal');
+    }
+
+    async function saveIncome() {
+      const id = document.getElementById('incId').value;
+      const payload = {
+        id: id || Date.now().toString(),
+        date: document.getElementById('incDate').value,
+        vehicle: document.getElementById('incVehicle').value,
+        company: document.getElementById('incCompany').value,
+        pickupDrop: document.getElementById('incPickupDrop').value,
+        amount: document.getElementById('incAmount').value,
+        km: document.getElementById('incKm').value,
+        notes: document.getElementById('incNotes').value
+      };
+      if (!payload.amount) return alert('Enter amount');
+      closeModal('incomeModal');
+      await apiPost(id ? 'update' : 'add', 'Income', payload);
+    }
+
+    async function deleteIncome(id) {
+      if (confirm('Delete this trip?')) await apiPost('delete', 'Income', { id });
+    }
+
+    function populateVehicleSelects() {
+      const opts = state.vehicles.map(v => `<option value="${v.regNo}">${v.regNo}</option>`).join('') || `<option value="DL1RTC5885">DL1RTC5885</option>`;
+      document.getElementById('expVehicle').innerHTML = opts;
+      document.getElementById('incVehicle').innerHTML = opts;
+    }
+
+    function openVehicleModal(v = null) {
+      document.getElementById('vehModalTitle').innerText = v ? 'Edit Vehicle' : 'Add Vehicle';
+      document.getElementById('vehId').value = v ? v.id : '';
+      document.getElementById('vehReg').value = v ? v.regNo : '';
+      document.getElementById('vehModel').value = v ? v.model : '';
+      document.getElementById('vehFuel').value = v ? v.fuelType : 'Hybrid (CNG + Petrol)';
+      document.getElementById('vehOdo').value = v ? v.odometer : '';
+      document.getElementById('vehEmiDue').value = v ? v.emiDueDate : '';
+      document.getElementById('vehTotalEmi').value = v ? v.totalEmi : '48';
+      document.getElementById('vehPaidEmi').value = v ? v.paidEmi : '0';
+      document.getElementById('vehDeleteBtn').classList.toggle('hidden', !v);
+      openModal('vehicleModal');
+    }
+
+    async function saveVehicle() {
+      const id = document.getElementById('vehId').value;
+      const payload = {
+        id: id || Date.now().toString(),
+        regNo: document.getElementById('vehReg').value.toUpperCase().trim(),
+        model: document.getElementById('vehModel').value,
+        fuelType: document.getElementById('vehFuel').value,
+        odometer: document.getElementById('vehOdo').value,
+        emiDueDate: document.getElementById('vehEmiDue').value,
+        totalEmi: document.getElementById('vehTotalEmi').value,
+        paidEmi: document.getElementById('vehPaidEmi').value
+      };
+      if (!payload.regNo) return alert('Enter registration number');
+      closeModal('vehicleModal');
+      await apiPost(id ? 'update' : 'add', 'Vehicles', payload);
+    }
+
+    async function deleteVehicle() {
+      const id = document.getElementById('vehId').value;
+      if (confirm('Delete this vehicle?')) {
+        closeModal('vehicleModal');
+        await apiPost('delete', 'Vehicles', { id });
+        switchTab('home');
+      }
+    }
+
+    function openDocModal(d = null) {
+      document.getElementById('docModalTitle').innerText = d ? 'Edit Document' : 'Add New Document';
+      document.getElementById('docId').value = d ? d.id : '';
+      document.getElementById('docName').value = d ? d.name : '';
+      document.getElementById('docExpiry').value = d ? d.expiryDate : '';
+      document.getElementById('docLink').value = d ? d.pdfLink : '';
+      document.getElementById('docDeleteBtn').classList.toggle('hidden', !d);
+      const openBtn = document.getElementById('docOpenLink');
+      if (d && d.pdfLink) { openBtn.href = d.pdfLink; openBtn.classList.remove('hidden'); }
+      else openBtn.classList.add('hidden');
+      openModal('docModal');
+    }
+
+    async function saveDocument() {
+      const id = document.getElementById('docId').value;
+      const payload = {
+        id: id || Date.now().toString(),
+        vehicle: selectedVehicleReg,
+        name: document.getElementById('docName').value,
+        expiryDate: document.getElementById('docExpiry').value,
+        pdfLink: document.getElementById('docLink').value
+      };
+      if (!payload.name) return alert('Enter document name');
+      closeModal('docModal');
+      await apiPost(id ? 'update' : 'add', 'Documents', payload);
+    }
+
+    async function deleteDocument() {
+      const id = document.getElementById('docId').value;
+      if (confirm('Delete this document?')) {
+        closeModal('docModal');
+        await apiPost('delete', 'Documents', { id });
+      }
+    }
+
+    function renderAnalytics() {
+      const n = Number(document.getElementById('fuelSlider').value);
+      document.getElementById('sliderVal').innerText = n;
+
+      const cng = state.expenses.filter(e => e.category === 'Fuel' && e.subType === 'CNG' && Number(e.odometer) > 0)
+                                .sort((a, b) => Number(a.odometer) - Number(b.odometer));
+      const slice = cng.slice(-n);
+      if (slice.length >= 2) {
+        const dist = Number(slice[slice.length - 1].odometer) - Number(slice[0].odometer);
+        const fuel = slice.slice(1).reduce((s, x) => s + Number(x.qty || 0), 0);
+        const cost = slice.slice(1).reduce((s, x) => s + Number(x.amount || 0), 0);
+        document.getElementById('anDist').innerText = dist + ' km';
+        document.getElementById('anFuelUsed').innerText = fuel.toFixed(1) + ' kg';
+        document.getElementById('anMileage').innerText = fuel > 0 ? (dist / fuel).toFixed(1) + ' km/kg' : '--';
+        document.getElementById('anCostKm').innerText = dist > 0 ? '₹' + (cost / dist).toFixed(2) : '₹0';
+      }
+
+      const catTotals = {};
+      state.expenses.forEach(e => catTotals[e.category] = (catTotals[e.category] || 0) + Number(e.amount || 0));
+      if (costChartInstance) costChartInstance.destroy();
+      costChartInstance = new Chart(document.getElementById('costChart'), {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(catTotals),
+          datasets: [{ data: Object.values(catTotals), backgroundColor: ['#F59E0B', '#3B82F6', '#EF4444', '#10B981', '#4F46E5', '#9333EA'] }]
+        },
+        options: { plugins: { legend: { position: 'right' } } }
+      });
+
+      const mTotals = {};
+      state.expenses.forEach(e => {
+        const m = String(e.date).slice(0, 7);
+        if (m) mTotals[m] = (mTotals[m] || 0) + Number(e.amount || 0);
+      });
+      const labels = Object.keys(mTotals).sort().slice(-6);
+      if (trendChartInstance) trendChartInstance.destroy();
+      trendChartInstance = new Chart(document.getElementById('trendChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{ label: 'Expense (₹)', data: labels.map(l => mTotals[l]), backgroundColor: '#10B981', borderRadius: 8 }]
+        },
+        options: { plugins: { legend: { display: false } } }
+      });
+    }
+
+    function exportCSV() {
+      let csv = 'Date,Vehicle,Category,SubType,Amount,Qty,Odometer,Notes\n';
+      state.expenses.forEach(e => {
+        csv += `${e.date},${e.vehicle},${e.category},${e.subType},${e.amount},${e.qty},${e.odometer},"${(e.notes||'').replace(/"/g,'""')}"\n`;
+      });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'Himanshu_Taxi_Expenses.csv';
+      a.click();
+    }
+  </script>
 </body>
 </html>
