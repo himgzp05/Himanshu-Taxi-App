@@ -397,7 +397,20 @@
       </div>
       <div><label class="text-[11px] font-bold text-slate-500">Remark</label><input type="text" id="incRemark" placeholder="Optional note" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm" /></div>
       <div>
-        <label class="text-[11px] font-bold text-slate-500">Duty Proof / Slip (Image)</label>
+        <label class="text-[11px] font-bold text-slate-500"><div class="space-y-2">
+  <label class="block text-sm font-medium">Duty Proof / Slip (Image)</label>
+  <div class="flex flex-wrap items-center gap-2">
+    <input id="dutyProofInput" type="file" accept="image/*" class="hidden" />
+    <button type="button" id="attachProofBtn" class="px-3 py-1.5 rounded border text-sm">
+      Attach Photo
+    </button>
+    <button type="button" id="removeProofBtn" class="px-3 py-1.5 rounded border text-sm hidden">
+      Remove
+    </button>
+    <span id="dutyProofName" class="text-xs text-gray-500">No file chosen</span>
+  </div>
+  <img id="dutyProofPreview" alt="Slip preview" class="hidden max-h-32 rounded border object-contain" />
+</div></label>
         <input type="file" id="incSlipFile" accept="image/*" class="w-full mt-1 text-xs" />
         <input type="hidden" id="incExistingSlip" />
       </div>
