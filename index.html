@@ -491,28 +491,37 @@
     document.getElementById(id).classList.remove("flex");
   }
 
-  async function fetchAllData() {
-    setSync("सिंक हो रहा है...", "text-amber-500");
-    try {
-      const res = await fetch(`${API_URL}?pin=${encodeURIComponent(currentPin)}`);
-      const json = await res.json();
-      if (json.status === "success") {
-        appData = json.data || { income: [], expense: [], vehicles: [], documents: [] };
-        const role = json.role === "owner" ? "Owner (Full Control)" : "Driver View";
-        document.getElementById("roleBadge").textContent = role;
-        document.getElementById("roleBadgeMob").textContent = role;
-        setSync("सिंक पूरा हुआ • " + new Date().toLocaleTimeString(), "text-emerald-500");
-        populateVehicleDropdowns();
-        renderAll();
-      } else {
-        setSync("एरर: " + (json.message || "अमान्य PIN"), "text-rose-500");
-      }
-    } catch (err) {
-      setSync("Sync error — इंटरनेट या URL चेक करें", "text-rose-500");
-      console.error(err);
-    }
-  }
+ function fetchAllData() {
+  setSync("सिंक हो रहा है...", "text-amber-500");
+  const cbName = "hts_cb_" + Date.now();
+  const script = document.createElement("script");
 
+  window[cbName] = function(json) {
+    delete window[cbName];
+    if (script.parentNode) script.parentNode.removeChild(script);
+
+    if (json && json.status === "success") {
+      appData = json.data || { income: [], expense: [], vehicles: [], documents: [] };
+      const role = json.role === "owner" ? "Owner (Full Control)" : "Driver View";
+      document.getElementById("roleBadge").textContent = role;
+      document.getElementById("roleBadgeMob").textContent = role;
+      setSync("सिंक पूरा हुआ • " + new Date().toLocaleTimeString(), "text-emerald-500");
+      populateVehicleDropdowns();
+      renderAll();
+    } else {
+      setSync("एरर: " + ((json && json.message) || "अमान्य PIN"), "text-rose-500");
+    }
+  };
+
+  script.onerror = function() {
+    delete window[cbName];
+    if (script.parentNode) script.parentNode.removeChild(script);
+    setSync("Sync error — इंटरनेट या URL चेक करें", "text-rose-500");
+  };
+
+  script.src = `${API_URL}?pin=${encodeURIComponent(currentPin)}&callback=${cbName}`;
+  document.body.appendChild(script);
+}
   function setSync(msg, colorClass) {
     document.getElementById("syncMsg").textContent = msg;
     const dot = document.getElementById("syncDot");
