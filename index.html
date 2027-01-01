@@ -8,11 +8,20 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
-    body { background-color: #F4F7FA; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding-bottom: 85px; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #F3F6FA;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding-bottom: 88px;
+      -webkit-tap-highlight-color: transparent;
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .vehicle-card-red { background: linear-gradient(135deg, #E63946 0%, #D90429 100%); }
-    .vehicle-card-green { background: linear-gradient(135deg, #10B981 0%, #059669 100%); }
+    .vehicle-card-red {
+      background: linear-gradient(135deg, #CE2332 0%, #A91522 100%);
+    }
+    .vehicle-card-green {
+      background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
+    }
     .cat-pill.active-Fuel { border-color: #F59E0B; color: #D97706; background: #FEF3C7; }
     .cat-pill.active-Service { border-color: #3B82F6; color: #2563EB; background: #DBEAFE; }
     .cat-pill.active-Repairs { border-color: #EF4444; color: #DC2626; background: #FEE2E2; }
@@ -21,191 +30,157 @@
     .cat-pill.active-Others { border-color: #9333EA; color: #7E22CE; background: #F3E8FF; }
   </style>
 </head>
-<body class="text-slate-800">
+<body class="text-slate-900">
 
-  <!-- TOP HEADER -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur px-4 py-3 flex items-center justify-between shadow-sm">
-    <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-full bg-yellow-400 flex items-center justify-center font-black text-slate-900 shadow-sm">HT</div>
+  <!-- ==================== TOP HEADER (EXACT PREVIEW STYLE) ==================== -->
+  <header class="sticky top-0 z-30 bg-white px-4 py-3 flex items-center justify-between border-b border-slate-100 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+    <div class="flex items-center gap-3">
+      <!-- Winged Taxi + Namaste Circular Emblem Logo -->
+      <div class="w-14 h-14 shrink-0 flex items-center justify-center">
+        <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
+          <!-- Outer Ring -->
+          <circle cx="60" cy="60" r="46" fill="#0F172A" stroke="#F59E0B" stroke-width="2.5"/>
+          <circle cx="60" cy="60" r="34" fill="#FACC15" stroke="#0F172A" stroke-width="2"/>
+          <!-- Left & Right Wings -->
+          <path d="M18 52 L3 46 L10 55 L4 59 L14 63 L8 68 L22 68 Z" fill="#FACC15" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M102 52 L117 46 L110 55 L116 59 L106 63 L112 68 L98 68 Z" fill="#FACC15" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Curved Top & Bottom Text -->
+          <defs>
+            <path id="topArc" d="M 22,60 A 38,38 0 1,1 98,60" />
+            <path id="botArc" d="M 20,64 A 40,40 0 0,0 100,64" />
+          </defs>
+          <text fill="#FFFFFF" font-size="9.5" font-weight="900" letter-spacing="1.2">
+            <textPath href="#topArc" startOffset="50%" text-anchor="middle">HIMANSHU</textPath>
+          </text>
+          <text fill="#FFFFFF" font-size="8.2" font-weight="800" letter-spacing="0.8">
+            <textPath href="#botArc" startOffset="50%" text-anchor="middle">TAXI SERVICE</textPath>
+          </text>
+          <!-- Taxi Car Silhouette -->
+          <rect x="49" y="34" width="22" height="6" rx="2" fill="#0F172A"/>
+          <rect x="53" y="36" width="14" height="2" rx="1" fill="#FACC15"/>
+          <path d="M36 56 L42 42 C43 40 46 39 49 39 L71 39 C74 39 77 40 78 42 L84 56 Z" fill="#0F172A"/>
+          <path d="M43 53 L47 43 L73 43 L77 53 Z" fill="#FEF08A"/>
+          <rect x="33" y="54" width="54" height="16" rx="5" fill="#0F172A"/>
+          <circle cx="41" cy="62" r="3.5" fill="#FEF08A"/>
+          <circle cx="79" cy="62" r="3.5" fill="#FEF08A"/>
+          <!-- Namaste Folded Hands Emblem -->
+          <path d="M60 51 C56 56 53 64 53 73 C53 77 56 79 60 79 C64 79 67 77 67 73 C67 64 64 56 60 51 Z" fill="#FDBA74" stroke="#0F172A" stroke-width="2"/>
+          <line x1="60" y1="52" x2="60" y2="78" stroke="#0F172A" stroke-width="1.6"/>
+        </svg>
+      </div>
       <div>
-        <h1 class="font-bold text-base leading-tight">Himanshu Taxi</h1>
-        <p id="syncStatus" class="text-[11px] text-emerald-600 font-medium">● Ready</p>
+        <h1 class="font-black text-lg leading-none tracking-tight text-slate-900">HIMANSHU TAXI</h1>
+        <p class="font-extrabold text-sm leading-tight text-amber-500 tracking-wide">SERVICE</p>
+        <button onclick="fetchAllData()" class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold active:scale-95">
+          <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span id="syncStatus">Synced</span>
+        </button>
       </div>
     </div>
-    <div class="flex items-center gap-2">
-      <button onclick="fetchAllData()" class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 active:scale-95">
-        <i id="syncIcon" class="fa-solid fa-rotate"></i>
+
+    <!-- Right Action Buttons (Stacked Rounded Square Icons like Preview) -->
+    <div class="flex flex-col gap-1.5">
+      <button onclick="editCurrentVehicle()" title="Edit Vehicle" class="w-9 h-8 rounded-lg border border-blue-200 bg-white text-blue-600 flex items-center justify-center shadow-xs active:scale-95">
+        <i class="fa-solid fa-pen text-xs"></i>
       </button>
-      <button onclick="openModal('settingsModal')" class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 active:scale-95">
-        <i class="fa-solid fa-gear"></i>
+      <button onclick="openModal('settingsModal')" title="Settings / Sync" class="w-9 h-8 rounded-lg border border-blue-200 bg-white text-blue-600 flex items-center justify-center shadow-xs active:scale-95">
+        <i id="syncIcon" class="fa-solid fa-chart-simple text-xs"></i>
       </button>
     </div>
   </header>
 
-  <!-- ==================== 1. HOME VIEW ==================== -->
-  <main id="view-home" class="p-4 space-y-5">
+  <!-- ==================== 1. HOME VIEW (EXACT PREVIEW DASHBOARD) ==================== -->
+  <main id="view-home" class="p-4 space-y-4">
+    <!-- My Vehicles Header -->
     <div class="flex items-center justify-between">
-      <h2 class="text-lg font-bold">My Vehicles</h2>
-      <button onclick="openVehicleModal()" class="px-3.5 py-1.5 rounded-full border border-slate-300 bg-white text-sm font-semibold shadow-sm active:scale-95">
+      <h2 class="text-base font-bold text-slate-800">My Vehicles</h2>
+      <button onclick="openVehicleModal()" class="px-3.5 py-1 rounded-lg border border-blue-300 bg-white text-blue-600 text-xs font-bold shadow-xs active:scale-95">
         + Vehicle
       </button>
     </div>
 
-    <!-- Horizontal Vehicle Cards -->
-    <div id="vehicleCardsContainer" class="flex gap-3.5 overflow-x-auto no-scrollbar pb-2"></div>
+    <!-- Red Vehicle Card(s) -->
+    <div id="vehicleCardsContainer" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
 
-    <!-- Monthly Profit Summary -->
+    <!-- EMI Reminder Card (Right on Home Screen!) -->
+    <div id="homeEmiCard" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="font-bold text-base text-slate-900">EMI Reminder</h3>
+          <p id="homeEmiDueText" class="text-xs text-red-600 font-semibold mt-0.5">EMI Due: 18/Jan</p>
+          <p id="homeEmiAmount" class="text-2xl font-black text-slate-900 mt-1">₹14,200</p>
+        </div>
+        <button onclick="markEmiPaid()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm active:scale-95 mt-4">
+          Mark Paid
+        </button>
+      </div>
+
+      <div>
+        <div class="flex justify-between text-xs text-slate-500 font-medium mb-1.5">
+          <span id="homeEmiProgressText">37 / 48 Paid (77%)</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div id="homeEmiBar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 77%"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 pt-1 text-left">
+        <div>
+          <p id="homeTotalEmi" class="font-bold text-sm text-slate-900">48</p>
+          <p class="text-[11px] text-slate-500">Total EMIs</p>
+        </div>
+        <div class="text-center">
+          <p id="homePaidLeft" class="font-bold text-sm text-slate-900">37 / 11</p>
+          <p class="text-[11px] text-slate-500">Paid/Left</p>
+        </div>
+        <div class="text-right">
+          <p id="homeOdoVal" class="font-bold text-sm text-slate-900">233,697</p>
+          <p class="text-[11px] text-slate-500">km</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCUMENTS Horizontal Scroll (Right on Home Screen!) -->
+    <div>
+      <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">DOCUMENTS</p>
+      <div id="homeDocsList" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+    </div>
+
+    <!-- Monthly Overview Card (Right on Home Screen!) -->
     <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-      <div class="flex justify-between items-center mb-3">
-        <h3 class="font-bold text-sm text-slate-500 uppercase tracking-wide">This Month Overview</h3>
-        <span id="currentMonthLabel" class="text-xs font-semibold bg-blue-50 text-blue-600 px-2.5 py-1 rounded-full"></span>
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-base text-slate-900">Monthly Overview</h3>
+        <span id="currentMonthLabel" class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full"></span>
       </div>
-      <div class="grid grid-cols-3 gap-2 text-center">
-        <div class="bg-emerald-50 p-2.5 rounded-xl">
-          <p class="text-[11px] text-emerald-700 font-medium">Income</p>
-          <p id="homeMonthIncome" class="font-bold text-emerald-700 text-sm mt-0.5">₹0</p>
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <p class="text-xs text-slate-500">Income:</p>
+          <p id="homeMonthIncome" class="font-black text-base text-slate-900 mt-0.5">₹0</p>
         </div>
-        <div class="bg-red-50 p-2.5 rounded-xl">
-          <p class="text-[11px] text-red-700 font-medium">Expense</p>
-          <p id="homeMonthExpense" class="font-bold text-red-700 text-sm mt-0.5">₹0</p>
+        <div class="text-center">
+          <p class="text-xs text-slate-500">Expense:</p>
+          <p id="homeMonthExpense" class="font-black text-base text-slate-900 mt-0.5">₹0</p>
         </div>
-        <div class="bg-blue-50 p-2.5 rounded-xl">
-          <p class="text-[11px] text-blue-700 font-medium">Net Profit</p>
-          <p id="homeMonthProfit" class="font-bold text-blue-700 text-sm mt-0.5">₹0</p>
+        <div class="text-right">
+          <p class="text-xs text-slate-500">Net Profit:</p>
+          <p id="homeMonthProfit" class="font-black text-base text-emerald-600 mt-0.5">₹0</p>
         </div>
       </div>
     </div>
 
-    <!-- Quick Action Cards -->
-    <div class="grid grid-cols-2 gap-3">
-      <button onclick="switchTab('expenses')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-left active:scale-95 transition">
-        <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center mb-2.5">
-          <i class="fa-solid fa-receipt text-lg"></i>
-        </div>
-        <p class="font-bold text-sm">All Expenses</p>
-        <p class="text-xs text-slate-500">Fuel, Repair, EMI</p>
-      </button>
-      <button onclick="switchTab('income')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-left active:scale-95 transition">
-        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-2.5">
-          <i class="fa-solid fa-taxi text-lg"></i>
-        </div>
-        <p class="font-bold text-sm">Daily Trips</p>
-        <p class="text-xs text-slate-500">Corporate & Local</p>
-      </button>
-    </div>
+    <!-- Quick View All Expenses History Button -->
+    <button onclick="switchTab('expenses')" class="w-full py-3.5 rounded-2xl bg-blue-600 text-white font-bold text-sm shadow-md active:scale-[0.98] flex items-center justify-center gap-2">
+      <i class="fa-solid fa-receipt"></i> View All Expenses History
+    </button>
   </main>
 
-  <!-- ==================== 2. VEHICLE DETAILS VIEW ==================== -->
-  <section id="view-vehicle-details" class="hidden p-4 space-y-5">
-    <div class="flex items-center justify-between">
-      <button onclick="switchTab('home')" class="flex items-center gap-2 font-bold text-slate-700">
-        <i class="fa-solid fa-arrow-left"></i> Vehicle Details
-      </button>
-      <div class="flex gap-2">
-        <button id="vdEditBtn" class="w-9 h-9 rounded-full bg-white shadow-sm border flex items-center justify-center text-blue-600">
-          <i class="fa-solid fa-pen"></i>
-        </button>
-        <button onclick="switchTab('analytics')" class="w-9 h-9 rounded-full bg-white shadow-sm border flex items-center justify-center text-blue-600">
-          <i class="fa-solid fa-chart-simple"></i>
-        </button>
-      </div>
-    </div>
-
-    <div id="vdCardHolder"></div>
-
-    <!-- EMI Reminder Card -->
-    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
-      <div class="flex justify-between items-center">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-red-50 text-red-500 flex items-center justify-center"><i class="fa-solid fa-building-columns"></i></div>
-          <div>
-            <p class="font-bold text-sm">EMI Reminder</p>
-            <p id="vdEmiDue" class="text-xs text-red-500 font-medium"></p>
-          </div>
-        </div>
-        <button onclick="markEmiPaid()" class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold active:scale-95">
-          <i class="fa-regular fa-circle-check"></i> Mark Paid
-        </button>
-      </div>
-      <div>
-        <div class="flex justify-between text-xs mb-1">
-          <span class="text-slate-500">Loan Progress</span>
-          <span id="vdEmiPct" class="font-bold text-red-500">0% paid</span>
-        </div>
-        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-          <div id="vdEmiBar" class="h-full bg-red-500 rounded-full" style="width: 0%"></div>
-        </div>
-      </div>
-      <div class="grid grid-cols-3 bg-slate-50 rounded-xl p-2.5 text-center text-xs">
-        <div><p id="vdTotalEmi" class="font-bold text-sm">0</p><p class="text-slate-500">Total EMIs</p></div>
-        <div><p id="vdPaidLeft" class="font-bold text-sm">0 / 0</p><p class="text-slate-500">Paid / Left</p></div>
-        <div><p id="vdOdo" class="font-bold text-sm">0 km</p><p class="text-slate-500">Odometer</p></div>
-      </div>
-    </div>
-
-    <!-- Documents Horizontal Scroll -->
-    <div>
-      <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2.5">Documents & Driver Papers</p>
-      <div id="vdDocsList" class="flex gap-3 overflow-x-auto no-scrollbar pb-2"></div>
-    </div>
-
-    <!-- Maintenance Summary -->
-    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
-      <div class="flex justify-between items-center">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-red-50 text-red-500 flex items-center justify-center"><i class="fa-solid fa-wrench"></i></div>
-          <div>
-            <p class="font-bold text-sm">Maintenance</p>
-            <p id="vdServiceInfo" class="text-xs text-slate-500"></p>
-          </div>
-        </div>
-        <button onclick="openExpenseModal(null, 'Service')" class="px-3 py-1.5 rounded-full bg-blue-600 text-white text-xs font-bold">+ Log Service</button>
-      </div>
-    </div>
-
-    <!-- Cost of Ownership -->
-    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-      <p class="text-xs font-bold text-slate-400 uppercase">Total Vehicle Expense</p>
-      <p id="vdTotalSpent" class="text-2xl font-black text-emerald-600 mt-1">₹0</p>
-      <button onclick="switchTab('expenses')" class="mt-3 w-full py-3 rounded-full bg-blue-600 text-white font-bold text-sm shadow-md active:scale-95">
-        <i class="fa-solid fa-list-ul mr-1.5"></i> View All Expenses History
-      </button>
-    </div>
-  </section>
-
-  <!-- ==================== 3. EXPENSES VIEW ==================== -->
-  <section id="view-expenses" class="hidden p-4 space-y-4">
-    <div class="flex items-center justify-between">
-      <h2 class="text-lg font-bold">All Expenses</h2>
-      <input id="expSearch" oninput="renderExpenses()" type="text" placeholder="Search notes/pump..." class="text-xs bg-white border border-slate-200 rounded-full px-3 py-1.5 w-44 focus:outline-none focus:border-blue-500" />
-    </div>
-
-    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex justify-between items-center">
-      <div>
-        <p class="text-[11px] font-bold text-slate-400 uppercase">Total Spent</p>
-        <p id="expTotalAmount" class="text-2xl font-black text-slate-900">₹0</p>
-      </div>
-      <span id="expTotalCount" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">0 entries</span>
-    </div>
-
-    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="expFilterBar">
-      <button onclick="setExpFilter('All')" class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-600 text-white whitespace-nowrap">All</button>
-      <button onclick="setExpFilter('Fuel')" class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border text-slate-600 whitespace-nowrap">Fuel</button>
-      <button onclick="setExpFilter('Service')" class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border text-slate-600 whitespace-nowrap">Service</button>
-      <button onclick="setExpFilter('Repairs')" class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border text-slate-600 whitespace-nowrap">Repairs</button>
-      <button onclick="setExpFilter('Tolls')" class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border text-slate-600 whitespace-nowrap">Tolls</button>
-      <button onclick="setExpFilter('EMI')" class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border text-slate-600 whitespace-nowrap">EMI</button>
-      <button onclick="setExpFilter('Others')" class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border text-slate-600 whitespace-nowrap">Others</button>
-    </div>
-
-    <div id="expensesListContainer" class="space-y-4"></div>
-  </section>
-
-  <!-- ==================== 4. INCOME / TRIPS VIEW ==================== -->
+  <!-- ==================== 2. TRIPS / INCOME VIEW ==================== -->
   <section id="view-income" class="hidden p-4 space-y-4">
     <div class="flex items-center justify-between">
-      <h2 class="text-lg font-bold">Income & Trips</h2>
-      <button onclick="openIncomeModal()" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold shadow-sm">+ Add Trip</button>
+      <h2 class="text-lg font-bold">Income & Daily Trips</h2>
+      <button onclick="openIncomeModal()" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold shadow-sm active:scale-95">
+        + Add Trip
+      </button>
     </div>
 
     <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex justify-between items-center">
@@ -219,15 +194,45 @@
     <div id="incomeListContainer" class="space-y-3"></div>
   </section>
 
-  <!-- ==================== 5. ANALYTICS VIEW ==================== -->
+  <!-- ==================== 3. EXPENSES VIEW ==================== -->
+  <section id="view-expenses" class="hidden p-4 space-y-4">
+    <div class="flex items-center justify-between gap-2">
+      <h2 class="text-lg font-bold">All Expenses</h2>
+      <input id="expSearch" oninput="renderExpenses()" type="text" placeholder="Search pump/notes..." class="text-xs bg-white border border-slate-200 rounded-full px-3 py-1.5 w-44 focus:outline-none focus:border-blue-500" />
+    </div>
+
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex justify-between items-center">
+      <div>
+        <p class="text-[11px] font-bold text-slate-400 uppercase">Total Spent</p>
+        <p id="expTotalAmount" class="text-2xl font-black text-slate-900">₹0</p>
+      </div>
+      <span id="expTotalCount" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">0 entries</span>
+    </div>
+
+    <!-- Category Filters -->
+    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="expFilterBar">
+      <button onclick="setExpFilter('All')" class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-600 text-white whitespace-nowrap">All</button>
+      <button onclick="setExpFilter('Fuel')" class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border text-slate-600 whitespace-nowrap">Fuel</button>
+      <button onclick="setExpFilter('Service')" class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border text-slate-600 whitespace-nowrap">Service</button>
+      <button onclick="setExpFilter('Repairs')" class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border text-slate-600 whitespace-nowrap">Repairs</button>
+      <button onclick="setExpFilter('Tolls')" class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border text-slate-600 whitespace-nowrap">Tolls</button>
+      <button onclick="setExpFilter('EMI')" class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border text-slate-600 whitespace-nowrap">EMI</button>
+      <button onclick="setExpFilter('Others')" class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border text-slate-600 whitespace-nowrap">Others</button>
+    </div>
+
+    <div id="expensesListContainer" class="space-y-4"></div>
+  </section>
+
+  <!-- ==================== 4. ANALYTICS VIEW ==================== -->
   <section id="view-analytics" class="hidden p-4 space-y-4">
     <div class="flex items-center justify-between">
       <h2 class="text-lg font-bold">Expense Analytics</h2>
       <button onclick="exportCSV()" class="px-3 py-1.5 rounded-full bg-white border text-blue-600 text-xs font-bold shadow-sm">
-        <i class="fa-solid fa-download mr-1"></i> Export
+        <i class="fa-solid fa-download mr-1"></i> Export CSV
       </button>
     </div>
 
+    <!-- Fuel Efficiency -->
     <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
       <div class="flex justify-between items-center">
         <h3 class="font-bold text-base">Fuel Efficiency (CNG)</h3>
@@ -247,33 +252,35 @@
       </div>
     </div>
 
+    <!-- Cost Distribution -->
     <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
       <h3 class="font-bold text-base mb-3">Cost Distribution</h3>
       <div class="h-56 flex justify-center"><canvas id="costChart"></canvas></div>
     </div>
 
+    <!-- Monthly Trend -->
     <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
       <h3 class="font-bold text-base mb-3">Monthly Expense Trend</h3>
       <div class="h-52"><canvas id="trendChart"></canvas></div>
     </div>
   </section>
 
-  <!-- ==================== BOTTOM NAVIGATION ==================== -->
-  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-3 py-2 flex items-center justify-around z-40">
-    <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center text-blue-600 text-xs font-semibold">
+  <!-- ==================== BOTTOM NAVIGATION (EXACT PREVIEW STYLE) ==================== -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-3 py-2 flex items-center justify-around z-40 shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
+    <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center text-blue-600 text-[11px] font-bold">
       <i class="fa-solid fa-house text-lg mb-0.5"></i><span>Home</span>
     </button>
-    <button onclick="switchTab('income')" id="nav-income" class="nav-btn flex flex-col items-center text-slate-400 text-xs font-semibold">
+    <button onclick="switchTab('income')" id="nav-income" class="nav-btn flex flex-col items-center text-slate-400 text-[11px] font-semibold">
       <i class="fa-solid fa-taxi text-lg mb-0.5"></i><span>Trips</span>
     </button>
-    <button onclick="openModal('quickAddModal')" class="-mt-7 w-14 h-14 rounded-full bg-blue-600 text-white shadow-lg flex items-center justify-center text-2xl active:scale-95 border-4 border-[#F4F7FA]">
+    <button onclick="openModal('quickAddModal')" class="w-12 h-12 rounded-full bg-blue-600 text-white shadow-md flex items-center justify-center text-xl active:scale-95">
       <i class="fa-solid fa-plus"></i>
     </button>
-    <button onclick="switchTab('expenses')" id="nav-expenses" class="nav-btn flex flex-col items-center text-slate-400 text-xs font-semibold">
-      <i class="fa-solid fa-wallet text-lg mb-0.5"></i><span>Expenses</span>
+    <button onclick="switchTab('expenses')" id="nav-expenses" class="nav-btn flex flex-col items-center text-slate-400 text-[11px] font-semibold">
+      <i class="fa-solid fa-receipt text-lg mb-0.5"></i><span>Expenses</span>
     </button>
-    <button onclick="switchTab('analytics')" id="nav-analytics" class="nav-btn flex flex-col items-center text-slate-400 text-xs font-semibold">
-      <i class="fa-solid fa-chart-pie text-lg mb-0.5"></i><span>Analytics</span>
+    <button onclick="switchTab('analytics')" id="nav-analytics" class="nav-btn flex flex-col items-center text-slate-400 text-[11px] font-semibold">
+      <i class="fa-solid fa-chart-column text-lg mb-0.5"></i><span>Analytics</span>
     </button>
   </nav>
 
@@ -282,7 +289,7 @@
   <!-- Quick Add Choice Modal -->
   <div id="quickAddModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end justify-center">
     <div class="bg-white w-full max-w-md rounded-t-3xl p-5 space-y-3">
-      <div class="flex justify-between items-center mb-2">
+      <div class="flex justify-between items-center mb-1">
         <h3 class="font-bold text-base">Add New Entry</h3>
         <button onclick="closeModal('quickAddModal')" class="w-8 h-8 rounded-full bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
       </div>
@@ -301,7 +308,7 @@
       <div class="flex justify-between items-center">
         <button onclick="closeModal('expenseModal')" class="w-8 h-8 rounded-full bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
         <h3 id="expModalTitle" class="font-bold text-base">New Expense</h3>
-        <button type="button" onclick="captureGPS()" id="gpsPinBtn" class="w-8 h-8 rounded-full bg-blue-50 text-blue-600" title="Capture GPS">
+        <button type="button" onclick="captureGPS()" class="w-8 h-8 rounded-full bg-blue-50 text-blue-600" title="Capture GPS">
           <i class="fa-solid fa-location-dot"></i>
         </button>
       </div>
@@ -459,8 +466,9 @@
       </select>
       <div class="grid grid-cols-2 gap-2">
         <input id="vehOdo" type="number" placeholder="Current Odometer" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm" />
-        <input id="vehEmiDue" type="text" placeholder="EMI Due (e.g. 18/Jan)" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm" />
+        <input id="vehEmiAmount" type="number" placeholder="EMI Amount (e.g. 14200)" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm" />
       </div>
+      <input id="vehEmiDue" type="text" placeholder="EMI Due Date (e.g. 18/Jan)" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm" />
       <div class="grid grid-cols-2 gap-2">
         <input id="vehTotalEmi" type="number" placeholder="Total EMIs (48)" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm" />
         <input id="vehPaidEmi" type="number" placeholder="Paid EMIs (37)" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm" />
@@ -480,13 +488,13 @@
         <button onclick="closeModal('docModal')" class="w-8 h-8 rounded-full bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <input type="hidden" id="docId" />
-      <input id="docName" type="text" placeholder="Document Name (PUC, Insurance, DL, Delhi Tax...)" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm font-bold" />
+      <input id="docName" type="text" placeholder="Document Name (PUC, Insurance, Fitness, DL...)" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm font-bold" />
       <div>
         <label class="text-xs font-bold text-slate-500">Expiry Date</label>
         <input id="docExpiry" type="date" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm font-bold" />
       </div>
       <input id="docLink" type="url" placeholder="Google Drive / PDF Link (Optional)" class="w-full p-2.5 rounded-xl border bg-slate-50 text-sm" />
-      <a id="docOpenLink" href="#" target="_blank" class="hidden block w-full text-center py-2.5 rounded-full bg-blue-50 text-blue-600 font-bold text-sm">Open PDF / Document</a>
+      <a id="docOpenLink" href="#" target="_blank" class="hidden block w-full text-center py-2.5 rounded-full bg-blue-600 text-white font-bold text-sm">Open PDF / Document</a>
       <div class="flex gap-2">
         <button id="docDeleteBtn" onclick="deleteDocument()" class="hidden px-4 py-3 rounded-full bg-red-50 text-red-600 font-bold"><i class="fa-solid fa-trash"></i></button>
         <button onclick="saveDocument()" class="flex-1 py-3 rounded-full bg-blue-600 text-white font-bold text-sm">Save Document</button>
@@ -498,12 +506,12 @@
   <div id="settingsModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3">
       <div class="flex justify-between items-center">
-        <h3 class="font-bold text-base">Google Sheet Connection</h3>
+        <h3 class="font-bold text-base">Google Sheet Sync</h3>
         <button onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <p class="text-xs text-slate-500">Your synced Google Apps Script Web App URL:</p>
+      <p class="text-xs text-slate-500">Apps Script Web App URL:</p>
       <input id="scriptUrlInput" type="url" class="w-full p-2.5 rounded-xl border bg-slate-50 text-xs" />
-      <button onclick="saveSettings()" class="w-full py-3 rounded-full bg-blue-600 text-white font-bold text-sm">Save & Sync</button>
+      <button onclick="saveSettings()" class="w-full py-3 rounded-full bg-blue-600 text-white font-bold text-sm">Save & Sync Now</button>
     </div>
   </div>
 
@@ -542,12 +550,14 @@
           state.expenses = data.expenses || [];
           state.income = data.income || [];
           state.documents = data.documents || [];
+          if (!selectedVehicleReg && state.vehicles.length > 0) {
+            selectedVehicleReg = state.vehicles[0].regNo;
+          }
           renderAll();
-          setSync('● Synced', false);
+          setSync('Synced', false);
         }
       } catch (e) {
-        setSync('● Sync Error', false);
-        alert('Sync failed! Check your internet or Apps Script deployment access (Anyone).');
+        setSync('Sync Error', false);
       }
     }
 
@@ -558,7 +568,7 @@
         await fetchAllData();
       } catch (e) {
         alert('Error saving data: ' + e);
-        setSync('● Error', false);
+        setSync('Error', false);
       }
     }
 
@@ -568,62 +578,147 @@
     }
 
     function switchTab(tab) {
-      ['home', 'vehicle-details', 'expenses', 'income', 'analytics'].forEach(v => {
+      ['home', 'income', 'expenses', 'analytics'].forEach(v => {
         document.getElementById('view-' + v).classList.add('hidden');
       });
       document.getElementById('view-' + tab).classList.remove('hidden');
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.replace('text-blue-600', 'text-slate-400'));
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.remove('text-blue-600', 'font-bold');
+        b.classList.add('text-slate-400', 'font-semibold');
+      });
       const nav = document.getElementById('nav-' + tab);
-      if (nav) nav.classList.replace('text-slate-400', 'text-blue-600');
+      if (nav) {
+        nav.classList.remove('text-slate-400', 'font-semibold');
+        nav.classList.add('text-blue-600', 'font-bold');
+      }
       if (tab === 'analytics') renderAnalytics();
     }
 
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    function renderAll() {
-      renderHome();
-      renderExpenses();
-      renderIncome();
-      if (selectedVehicleReg) openVehicleDetails(selectedVehicleReg, false);
-    }
-
     function daysLeft(dateStr) {
       if (!dateStr) return null;
       return Math.ceil((new Date(dateStr) - new Date()) / (1000 * 60 * 60 * 24));
     }
 
+    function selectVehicle(regNo) {
+      selectedVehicleReg = regNo;
+      renderHome();
+    }
+
+    function editCurrentVehicle() {
+      const v = state.vehicles.find(x => x.regNo === selectedVehicleReg) || state.vehicles[0];
+      openVehicleModal(v || null);
+    }
+
+    function renderAll() {
+      renderHome();
+      renderExpenses();
+      renderIncome();
+    }
+
+    // ==================== RENDER HOME (EXACT PREVIEW LAYOUT) ====================
     function renderHome() {
       const box = document.getElementById('vehicleCardsContainer');
       if (state.vehicles.length === 0) {
-        box.innerHTML = `<div onclick="openVehicleModal()" class="w-full p-6 rounded-2xl border-2 border-dashed border-slate-300 text-center text-slate-500 font-semibold">+ Tap to add your first vehicle (e.g. DL1RTC5885)</div>`;
+        box.innerHTML = `
+          <div onclick="openVehicleModal()" class="w-full p-6 rounded-2xl border-2 border-dashed border-slate-300 bg-white text-center text-slate-500 font-bold text-sm cursor-pointer">
+            + Tap here to add your vehicle (e.g. DL1RTC5885)
+          </div>`;
+        document.getElementById('homeEmiCard').classList.add('hidden');
       } else {
+        document.getElementById('homeEmiCard').classList.remove('hidden');
+        if (!state.vehicles.some(v => v.regNo === selectedVehicleReg)) {
+          selectedVehicleReg = state.vehicles[0].regNo;
+        }
         box.innerHTML = state.vehicles.map((v, idx) => {
           const docs = state.documents.filter(d => d.vehicle === v.regNo);
           const ins = docs.find(d => d.name.toLowerCase().includes('insur'));
           const puc = docs.find(d => d.name.toLowerCase().includes('puc'));
-          const insDays = ins ? daysLeft(ins.expiryDate) : '--';
-          const pucDays = puc ? daysLeft(puc.expiryDate) : '--';
+          const insDays = ins ? daysLeft(ins.expiryDate) : null;
+          const pucDays = puc ? daysLeft(puc.expiryDate) : null;
           const bg = idx % 2 === 0 ? 'vehicle-card-red' : 'vehicle-card-green';
+          const ring = v.regNo === selectedVehicleReg ? 'ring-2 ring-offset-2 ring-red-400' : 'opacity-90';
+          const pucBadge = pucDays === null ? '--' : (pucDays < 0
+            ? `<span class="bg-red-500/90 border border-white/30 px-2 py-0.5 rounded text-[10px] font-black tracking-wide">EXPIRED</span>`
+            : `${pucDays} days`);
+
           return `
-            <div onclick="openVehicleDetails('${v.regNo}', true)" class="${bg} min-w-[85%] rounded-3xl p-5 text-white shadow-md active:scale-[0.98] transition cursor-pointer">
+            <div onclick="selectVehicle('${v.regNo}')" class="${bg} ${ring} min-w-[94%] rounded-2xl p-4 text-white shadow-md active:scale-[0.99] transition cursor-pointer">
               <div class="flex justify-between items-start">
                 <div>
                   <h3 class="text-xl font-black tracking-wide">${v.regNo}</h3>
-                  <p class="text-xs opacity-90">${v.model || 'Commercial Cab'}</p>
-                  <p class="text-xs mt-1.5 bg-black/20 inline-block px-2.5 py-0.5 rounded-full">EMI Due: ${v.emiDueDate || 'Not set'}</p>
+                  <p class="text-xs text-white/90 mt-0.5">${v.model || 'WagonR Tour H3'} • ${v.fuelType || 'Hybrid CNG'}</p>
+                  <p class="text-xs text-white/90 mt-1">EMI Due: ${v.emiDueDate || 'Not set'}</p>
                 </div>
-                <i class="fa-solid fa-car-side text-4xl opacity-80"></i>
+                <button onclick="event.stopPropagation(); openVehicleModal(${JSON.stringify(v).replace(/"/g, '&quot;')})" class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center text-white text-xs">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
               </div>
-              <div class="grid grid-cols-3 gap-2 mt-5 pt-3 border-t border-white/20 text-center">
-                <div><p class="text-[10px] opacity-80">ODOMETER</p><p class="font-bold text-sm">${v.odometer || 0}</p></div>
-                <div><p class="text-[10px] opacity-80">INSURANCE</p><p class="font-bold text-sm">${insDays === '--' ? '--' : (insDays < 0 ? 'EXP' : insDays + 'd')}</p></div>
-                <div><p class="text-[10px] opacity-80">PUC</p><p class="font-bold text-sm">${pucDays === '--' ? '--' : (pucDays < 0 ? 'EXP' : pucDays + 'd')}</p></div>
+              <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-white/20">
+                <div>
+                  <p class="text-[9px] uppercase tracking-wider text-white/75">ODOMETER:</p>
+                  <p class="font-bold text-sm mt-0.5">${Number(v.odometer || 0).toLocaleString('en-IN')} km</p>
+                </div>
+                <div>
+                  <p class="text-[9px] uppercase tracking-wider text-white/75">INSURANCE:</p>
+                  <p class="font-bold text-sm mt-0.5">${insDays === null ? '--' : (insDays < 0 ? 'EXPIRED' : insDays + ' days')}</p>
+                </div>
+                <div>
+                  <p class="text-[9px] uppercase tracking-wider text-white/75">PUC:</p>
+                  <div class="font-bold text-sm mt-0.5">${pucBadge}</div>
+                </div>
               </div>
             </div>`;
         }).join('');
+
+        // Populate EMI Card for Selected Vehicle
+        const v = state.vehicles.find(x => x.regNo === selectedVehicleReg) || state.vehicles[0];
+        const totalEmi = Number(v.totalEmi || 48);
+        const paidEmi = Number(v.paidEmi || 0);
+        const pct = totalEmi > 0 ? Math.min(100, Math.round((paidEmi / totalEmi) * 100)) : 0;
+        const savedEmiAmt = localStorage.getItem('EMI_AMT_' + v.regNo) || '14200';
+        document.getElementById('homeEmiDueText').innerText = `EMI Due: ${v.emiDueDate || 'Not set'}`;
+        document.getElementById('homeEmiAmount').innerText = '₹' + Number(savedEmiAmt).toLocaleString('en-IN');
+        document.getElementById('homeEmiProgressText').innerText = `${paidEmi} / ${totalEmi} Paid (${pct}%)`;
+        document.getElementById('homeEmiBar').style.width = pct + '%';
+        document.getElementById('homeTotalEmi').innerText = totalEmi;
+        document.getElementById('homePaidLeft').innerText = `${paidEmi} / ${Math.max(0, totalEmi - paidEmi)}`;
+        document.getElementById('homeOdoVal').innerText = Number(v.odometer || 0).toLocaleString('en-IN');
       }
 
+      // Populate Documents Row for Selected Vehicle
+      const docs = state.documents.filter(d => !selectedVehicleReg || d.vehicle === selectedVehicleReg);
+      const docIcons = (name) => {
+        const n = name.toLowerCase();
+        if (n.includes('puc')) return 'fa-leaf text-slate-600';
+        if (n.includes('insur')) return 'fa-shield-halved text-slate-700';
+        if (n.includes('fit')) return 'fa-certificate text-slate-700';
+        if (n.includes('licen') || n.includes('dl')) return 'fa-id-card text-purple-600';
+        return 'fa-file-lines text-blue-600';
+      };
+
+      const docCards = docs.map(d => {
+        const dl = daysLeft(d.expiryDate);
+        const badge = dl < 0
+          ? `<span class="inline-block w-full text-center py-0.5 rounded-md bg-red-500 text-white text-[10px] font-bold">Expired</span>`
+          : `<span class="inline-block w-full text-center py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-bold">${dl} days</span>`;
+        return `
+          <div onclick='openDocModal(${JSON.stringify(d)})' class="min-w-[104px] w-[104px] bg-white p-3 rounded-xl shadow-xs border border-slate-100 flex flex-col items-center justify-between h-28 cursor-pointer active:scale-95">
+            <i class="fa-solid ${docIcons(d.name)} text-xl"></i>
+            <p class="font-bold text-[11px] text-center leading-tight line-clamp-2">${d.name}</p>
+            <div class="w-full">${badge}</div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('homeDocsList').innerHTML = docCards + `
+        <div onclick="openDocModal()" class="min-w-[104px] w-[104px] bg-slate-50/70 p-3 rounded-xl border-2 border-dashed border-slate-300 flex flex-col items-center justify-center h-28 text-slate-500 cursor-pointer active:scale-95">
+          <div class="w-7 h-7 rounded-full bg-slate-400 text-white flex items-center justify-center mb-1.5"><i class="fa-solid fa-plus text-xs"></i></div>
+          <p class="font-bold text-[11px] text-center leading-tight">Add New<br/>Document</p>
+        </div>`;
+
+      // Monthly Overview
       const now = new Date();
       const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
       const mInc = state.income.filter(i => String(i.date).startsWith(ym)).reduce((s, x) => s + Number(x.amount || 0), 0);
@@ -633,53 +728,6 @@
       document.getElementById('homeMonthProfit').innerText = '₹' + (mInc - mExp).toLocaleString('en-IN');
     }
 
-    function openVehicleDetails(regNo, navigate = true) {
-      selectedVehicleReg = regNo;
-      const v = state.vehicles.find(x => x.regNo === regNo);
-      if (!v) return;
-      if (navigate) switchTab('vehicle-details');
-
-      document.getElementById('vdEditBtn').onclick = () => openVehicleModal(v);
-      document.getElementById('vdCardHolder').innerHTML = `
-        <div class="vehicle-card-red rounded-3xl p-5 text-white shadow-md">
-          <h3 class="text-2xl font-black">${v.regNo}</h3>
-          <p class="text-xs opacity-90">${v.model || ''} • ${v.fuelType || ''}</p>
-        </div>`;
-
-      const totalEmi = Number(v.totalEmi || 0);
-      const paidEmi = Number(v.paidEmi || 0);
-      const pct = totalEmi > 0 ? Math.round((paidEmi / totalEmi) * 100) : 0;
-      document.getElementById('vdEmiDue').innerText = 'Due: ' + (v.emiDueDate || 'Not set');
-      document.getElementById('vdEmiPct').innerText = pct + '% paid';
-      document.getElementById('vdEmiBar').style.width = pct + '%';
-      document.getElementById('vdTotalEmi').innerText = totalEmi;
-      document.getElementById('vdPaidLeft').innerText = `${paidEmi} / ${Math.max(0, totalEmi - paidEmi)}`;
-      document.getElementById('vdOdo').innerText = Number(v.odometer || 0).toLocaleString('en-IN') + ' km';
-
-      const docs = state.documents.filter(d => d.vehicle === regNo);
-      const docHtml = docs.map(d => {
-        const dl = daysLeft(d.expiryDate);
-        const badge = dl < 0 ? `<span class="bg-red-50 text-red-600 px-2 py-0.5 rounded-full text-[10px] font-bold">Expired</span>`
-                             : `<span class="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full text-[10px] font-bold">${dl} days</span>`;
-        return `
-          <div onclick='openDocModal(${JSON.stringify(d)})' class="min-w-[130px] bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between h-32 cursor-pointer">
-            <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-file-lines"></i></div>
-            <p class="font-bold text-xs leading-snug">${d.name}</p>
-            <div>${badge}</div>
-          </div>`;
-      }).join('');
-      document.getElementById('vdDocsList').innerHTML = docHtml + `
-        <div onclick="openDocModal()" class="min-w-[120px] bg-blue-50/50 p-3.5 rounded-2xl border-2 border-dashed border-blue-300 flex flex-col items-center justify-center h-32 text-blue-600 cursor-pointer">
-          <i class="fa-solid fa-plus text-xl mb-1"></i>
-          <p class="font-bold text-xs text-center">Add New<br/>Document</p>
-        </div>`;
-
-      const vExp = state.expenses.filter(e => e.vehicle === regNo);
-      const totalSpent = vExp.reduce((s, e) => s + Number(e.amount || 0), 0);
-      document.getElementById('vdTotalSpent').innerText = '₹' + totalSpent.toLocaleString('en-IN');
-      document.getElementById('vdServiceInfo').innerText = `Updated Odometer: ${v.odometer || 0} km`;
-    }
-
     async function markEmiPaid() {
       const v = state.vehicles.find(x => x.regNo === selectedVehicleReg);
       if (!v) return;
@@ -687,6 +735,7 @@
       await apiPost('update', 'Vehicles', v);
     }
 
+    // ==================== EXPENSES ====================
     function setExpFilter(cat) {
       currentExpFilter = cat;
       document.querySelectorAll('.exp-filter-btn').forEach(b => {
@@ -867,6 +916,7 @@
       openModal('expenseDetailModal');
     }
 
+    // ==================== INCOME ====================
     function renderIncome() {
       const list = [...state.income].sort((a, b) => new Date(b.date) - new Date(a.date));
       const total = list.reduce((s, i) => s + Number(i.amount || 0), 0);
@@ -902,7 +952,7 @@
       populateVehicleSelects();
       document.getElementById('incModalTitle').innerText = inc ? 'Edit Trip / Income' : 'New Trip / Income';
       document.getElementById('incId').value = inc ? inc.id : '';
-      document.getElementById('incVehicle').value = inc ? inc.vehicle : (state.vehicles[0]?.regNo || '');
+      document.getElementById('incVehicle').value = inc ? inc.vehicle : (selectedVehicleReg || state.vehicles[0]?.regNo || '');
       document.getElementById('incDate').value = inc ? inc.date : new Date().toISOString().split('T')[0];
       document.getElementById('incCompany').value = inc ? inc.company : 'Quinte';
       document.getElementById('incPickupDrop').value = inc ? inc.pickupDrop : '';
@@ -933,6 +983,7 @@
       if (confirm('Delete this trip?')) await apiPost('delete', 'Income', { id });
     }
 
+    // ==================== VEHICLES & DOCUMENTS ====================
     function populateVehicleSelects() {
       const opts = state.vehicles.map(v => `<option value="${v.regNo}">${v.regNo}</option>`).join('') || `<option value="DL1RTC5885">DL1RTC5885</option>`;
       document.getElementById('expVehicle').innerHTML = opts;
@@ -946,6 +997,7 @@
       document.getElementById('vehModel').value = v ? v.model : '';
       document.getElementById('vehFuel').value = v ? v.fuelType : 'Hybrid (CNG + Petrol)';
       document.getElementById('vehOdo').value = v ? v.odometer : '';
+      document.getElementById('vehEmiAmount').value = v ? (localStorage.getItem('EMI_AMT_' + v.regNo) || '14200') : '14200';
       document.getElementById('vehEmiDue').value = v ? v.emiDueDate : '';
       document.getElementById('vehTotalEmi').value = v ? v.totalEmi : '48';
       document.getElementById('vehPaidEmi').value = v ? v.paidEmi : '0';
@@ -955,9 +1007,14 @@
 
     async function saveVehicle() {
       const id = document.getElementById('vehId').value;
+      const regNo = document.getElementById('vehReg').value.toUpperCase().trim();
+      if (!regNo) return alert('Enter registration number');
+      const emiAmt = document.getElementById('vehEmiAmount').value;
+      if (emiAmt) localStorage.setItem('EMI_AMT_' + regNo, emiAmt);
+
       const payload = {
         id: id || Date.now().toString(),
-        regNo: document.getElementById('vehReg').value.toUpperCase().trim(),
+        regNo,
         model: document.getElementById('vehModel').value,
         fuelType: document.getElementById('vehFuel').value,
         odometer: document.getElementById('vehOdo').value,
@@ -965,8 +1022,8 @@
         totalEmi: document.getElementById('vehTotalEmi').value,
         paidEmi: document.getElementById('vehPaidEmi').value
       };
-      if (!payload.regNo) return alert('Enter registration number');
       closeModal('vehicleModal');
+      selectedVehicleReg = regNo;
       await apiPost(id ? 'update' : 'add', 'Vehicles', payload);
     }
 
@@ -975,7 +1032,6 @@
       if (confirm('Delete this vehicle?')) {
         closeModal('vehicleModal');
         await apiPost('delete', 'Vehicles', { id });
-        switchTab('home');
       }
     }
 
@@ -996,7 +1052,7 @@
       const id = document.getElementById('docId').value;
       const payload = {
         id: id || Date.now().toString(),
-        vehicle: selectedVehicleReg,
+        vehicle: selectedVehicleReg || (state.vehicles[0]?.regNo || 'DL1RTC5885'),
         name: document.getElementById('docName').value,
         expiryDate: document.getElementById('docExpiry').value,
         pdfLink: document.getElementById('docLink').value
@@ -1014,6 +1070,7 @@
       }
     }
 
+    // ==================== ANALYTICS ====================
     function renderAnalytics() {
       const n = Number(document.getElementById('fuelSlider').value);
       document.getElementById('sliderVal').innerText = n;
