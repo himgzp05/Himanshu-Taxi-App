@@ -4,1395 +4,1099 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Himanshu Taxi Service</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f6f9; -webkit-tap-highlight-color: transparent; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .fab-shadow { box-shadow: 0 8px 20px rgba(234, 179, 8, 0.45); }
-    .card-shadow { box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05); }
-    .modal-bg { background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(2px); }
-    .border-income { border-left: 5px solid #059669; }
-    .border-cng { border-left: 5px solid #10b981; }
-    .border-petrol { border-left: 5px solid #f97316; }
-    .border-service { border-left: 5px solid #3b82f6; }
-    .border-repairs { border-left: 5px solid #ef4444; }
-    .border-tolls { border-left: 5px solid #8b5cf6; }
-    .border-others { border-left: 5px solid #64748b; }
+    :root {
+      --primary: #1a73e8;
+      --dark: #1e293b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warn: #d97706;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: #0f172a; padding-bottom: 70px; }
+    .hidden { display: none !important; }
+
+    /* LOGIN SCREEN */
+    #loginScreen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px; background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    }
+    .login-card {
+      background: #fff; width: 100%; max-width: 380px; padding: 28px 22px;
+      border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    .login-logo { text-align: center; margin-bottom: 22px; }
+    .login-logo h2 { color: var(--dark); font-size: 22px; margin-top: 6px; }
+    .login-logo p { color: #64748b; font-size: 13px; }
+    .input-group { margin-bottom: 14px; position: relative; }
+    .input-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    .input-group input, .input-group select, .input-group textarea {
+      width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 15px; outline: none; background: #fff;
+    }
+    .input-group input:focus, .input-group select:focus { border-color: var(--primary); }
+    .eye-btn {
+      position: absolute; right: 10px; top: 34px; background: none; border: none;
+      font-size: 16px; cursor: pointer; color: #64748b;
+    }
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 15px;
+      font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; color: var(--dark); border: 1px solid #cbd5e1; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; }
+    .forgot-link {
+      display: block; text-align: right; margin-top: 12px; font-size: 13px;
+      color: var(--primary); text-decoration: none; font-weight: 500; cursor: pointer;
+    }
+
+    /* HEADER & DRAWER */
+    header {
+      background: var(--dark); color: #fff; padding: 14px 16px; display: flex;
+      align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50;
+    }
+    .menu-btn { background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; }
+    .header-title { font-size: 17px; font-weight: 700; }
+    .drawer-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 90;
+    }
+    .drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 270px; background: #fff;
+      z-index: 100; padding: 16px; overflow-y: auto; box-shadow: 4px 0 20px rgba(0,0,0,0.2);
+    }
+    .drawer-header { border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 12px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 8px;
+      color: var(--dark); text-decoration: none; font-weight: 500; font-size: 14px; cursor: pointer; margin-bottom: 4px;
+    }
+    .nav-item.active, .nav-item:hover { background: #eff6ff; color: var(--primary); }
+
+    /* MAIN CONTENT */
+    main { padding: 14px; max-width: 720px; margin: 0 auto; }
+    .card {
+      background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-box { background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid var(--border); }
+    .stat-box small { color: #64748b; font-size: 11px; display: block; }
+    .stat-box strong { font-size: 17px; color: var(--dark); }
+
+    /* PHOTO UPLOAD BOX */
+    .photo-box {
+      border: 1.5px dashed #94a3b8; border-radius: 10px; padding: 12px; background: #f8fafc; margin-bottom: 14px;
+    }
+    .photo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .photo-preview { margin-top: 8px; text-align: center; }
+    .photo-preview img { max-height: 140px; border-radius: 8px; border: 1px solid var(--border); }
+    .upload-row { display: flex; gap: 8px; margin-top: 8px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-danger { background: #fee2e2; color: #991b1b; }
+
+    /* LIST ITEMS */
+    .list-item {
+      border-bottom: 1px solid var(--border); padding: 10px 0; display: flex;
+      justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .item-meta { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .item-actions { display: flex; gap: 6px; margin-top: 6px; }
+
+    /* MODAL */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 150;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box { background: #fff; border-radius: 12px; padding: 20px; width: 100%; max-width: 360px; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px;
+      font-size: 13px; z-index: 200; box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: 6px; text-align: left; }
+    th { background: #f1f5f9; }
   </style>
 </head>
-<body class="text-slate-800">
+<body>
 
-<script>
-  // 👉 यहाँ अपना Google Apps Script का Web App URL (/exec वाला) पेस्ट करें:
-  const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzbP2rIA5ipp7_N8STVgC5nd34rn9fb9K2baD02VY4OaB-IPH-BD_-o9Qz1m-JhIQFL/exec";
-</script>
-
-<!-- ==================== SCREEN 1: LOGIN PAGE ==================== -->
-<div id="loginScreen" class="min-h-screen flex flex-col justify-between bg-slate-50">
-  <div class="bg-slate-900 text-white pt-12 pb-14 px-6 rounded-b-[2.5rem] text-center shadow-lg">
-    <div class="w-16 h-16 mx-auto rounded-full bg-yellow-400 text-slate-900 flex items-center justify-center text-3xl shadow-md mb-3">
-      <i class="fa-solid fa-taxi"></i>
-    </div>
-    <h1 class="text-2xl font-extrabold tracking-tight">Himanshu Taxi Service</h1>
-    <p class="text-yellow-400 text-xs font-medium mt-1">Fleet & Expense Manager</p>
-  </div>
-
-  <div class="px-5 -mt-8 flex-1 flex flex-col items-center">
-    <div class="bg-white w-full max-w-md rounded-2xl p-6 card-shadow">
-      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-full mb-5">
-        <button id="loginTabOwner" onclick="setLoginRole('owner')" class="py-2 rounded-full text-sm font-bold bg-slate-900 text-white transition">Owner</button>
-        <button id="loginTabDriver" onclick="setLoginRole('driver')" class="py-2 rounded-full text-sm font-bold text-slate-500 transition">Driver</button>
+  <!-- ================= LOGIN SCREEN (CLEAN, NO PRE-FILLED DATA) ================= -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <div class="login-logo">
+        <div style="font-size:36px;">🚖</div>
+        <h2>Himanshu Taxi Service</h2>
+        <p>Fleet & Trip Management</p>
       </div>
-
-      <form onsubmit="handleLogin(event)" class="space-y-4">
-        <div id="driverPhoneWrap" class="hidden">
-          <label class="text-xs font-bold text-slate-600">Driver Mobile Number</label>
-          <input type="tel" id="loginPhone" placeholder="Enter 10-digit mobile number" class="w-full mt-1 p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-slate-900" />
+      <form id="loginForm" autocomplete="off" onsubmit="handleLogin(event)">
+        <div class="input-group">
+          <label for="loginMobile">मोबाइल नंबर</label>
+          <input type="tel" id="loginMobile" name="mobile_no_autofill" placeholder="अपना मोबाइल नंबर डालें" autocomplete="off" required />
         </div>
-
-        <div>
-          <label class="text-xs font-bold text-slate-600">4-Digit PIN</label>
-          <div class="relative mt-1">
-            <input type="password" id="loginPin" maxlength="4" inputmode="numeric" required placeholder="••••" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-lg tracking-[0.5em] font-bold outline-none focus:border-slate-900" />
-            <button type="button" onclick="togglePinEye()" class="absolute right-3 top-3.5 text-slate-400"><i class="fa-regular fa-eye"></i></button>
-          </div>
-          <p id="ownerPinHint" class="text-[11px] text-slate-400 mt-1">Default Owner PIN: 1234 (Changeable in Settings)</p>
+        <div class="input-group">
+          <label for="loginPassword">पासवर्ड</label>
+          <input type="password" id="loginPassword" name="pass_no_autofill" placeholder="अपना पासवर्ड डालें" autocomplete="new-password" required />
+          <button type="button" class="eye-btn" onclick="togglePass()">👁️</button>
         </div>
-
-        <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
-          <input type="checkbox" id="rememberMe" checked class="rounded text-slate-900" />
-          Remember me on this phone
-        </label>
-
-        <button type="submit" class="w-full py-3.5 bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-extrabold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
-          Login <i class="fa-solid fa-arrow-right"></i>
-        </button>
+        <button type="submit" class="btn btn-primary" id="loginBtn">लॉगिन करें</button>
+        <a class="forgot-link" onclick="openForgotModal()">पासवर्ड भूल गए? (Forgot Password)</a>
       </form>
     </div>
+  </div>
 
-    <div class="mt-6 bg-emerald-50 border border-emerald-200 text-emerald-700 px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5">
-      <i class="fa-solid fa-circle-check"></i> Google Sheet Backup Sync Ready
+  <!-- FORGOT PASSWORD MODAL -->
+  <div id="forgotModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <h3 style="margin-bottom:8px;">पासवर्ड रीसेट कैसे करें?</h3>
+      <p style="font-size:13px; color:#475569; line-height:1.5; margin-bottom:14px;">
+        • <b>ड्राइवर:</b> नया पासवर्ड लेने के लिए एडमिन (Himanshu) से संपर्क करें।<br><br>
+        • <b>एडमिन:</b> Google Apps Script में <code>Code.gs</code> खोलकर ऊपर दिया गया <code>ADMIN_PASSWORD</code> बदलें और <b>Manage deployments → Edit → New version</b> से सेव करें।
+      </p>
+      <button class="btn btn-primary" onclick="closeForgotModal()">ठीक है</button>
     </div>
   </div>
-  <div class="py-4 text-center text-[11px] text-slate-400">Himanshu Taxi Service • Delhi-NCR</div>
-</div>
 
-<!-- ==================== MAIN APP SHELL ==================== -->
-<div id="appShell" class="hidden pb-24">
+  <!-- ================= MAIN APP ================= -->
+  <div id="appShell" class="hidden">
+    <header>
+      <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
+      <div class="header-title">Himanshu Taxi Service</div>
+      <button class="menu-btn" onclick="loadAllData()" title="Sync">🔄</button>
+    </header>
 
-  <!-- TOP HEADER -->
-  <header class="sticky top-0 z-30 bg-slate-900 text-white px-4 py-3 shadow-md">
-    <div class="max-w-3xl mx-auto flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-full bg-yellow-400 text-slate-900 flex items-center justify-center font-extrabold text-base">
-          <i class="fa-solid fa-taxi"></i>
-        </div>
-        <div>
-          <h1 class="font-bold text-sm leading-tight">Himanshu Taxi Service</h1>
-          <p id="syncStatus" class="text-[10px] text-slate-300 flex items-center gap-1">
-            <span class="w-2 h-2 rounded-full bg-yellow-400 inline-block"></span> Syncing...
-          </p>
-        </div>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <a href="https://fastrackerz.co.in/dashboard" target="_blank" class="bg-slate-800 text-yellow-400 px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 border border-yellow-400/30">
-          <i class="fa-solid fa-location-dot"></i> GPS
-        </a>
-        <button onclick="fetchAllData()" class="bg-slate-800 text-white w-8 h-8 rounded-lg flex items-center justify-center border border-slate-700" title="Refresh">
-          <i id="refreshIcon" class="fa-solid fa-rotate text-xs"></i>
-        </button>
-        <button onclick="openSettingsModal()" class="bg-slate-800 text-white w-8 h-8 rounded-lg flex items-center justify-center border border-slate-700" title="Settings">
-          <i class="fa-solid fa-gear text-xs"></i>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-3xl mx-auto px-3 pt-3.5 space-y-4">
-
-    <!-- ==================== TAB 1: HOME ==================== -->
-    <section id="tab-home" class="space-y-3.5">
-      <!-- 15-Day Expiry Alert Banner -->
-      <div id="expiryAlertBox" class="hidden bg-rose-50 border border-rose-200 text-rose-700 rounded-xl px-3.5 py-2.5 text-xs font-semibold flex items-start gap-2">
-        <i class="fa-solid fa-triangle-exclamation mt-0.5 text-rose-500"></i>
-        <div id="expiryAlertText"></div>
+    <!-- LEFT NAVIGATION DRAWER -->
+    <div id="drawerOverlay" class="drawer-overlay hidden" onclick="toggleDrawer(false)"></div>
+    <aside id="drawer" class="drawer hidden">
+      <div class="drawer-header">
+        <strong id="userDisplayName">User</strong>
+        <div style="font-size:12px; color:#64748b;" id="userRoleLabel">Role</div>
       </div>
 
-      <!-- This Month Overview Card -->
-      <div id="homeOverviewCard" class="bg-slate-900 text-white rounded-2xl p-4 shadow-md">
-        <div class="flex justify-between items-center mb-3">
-          <span class="text-xs text-slate-400 font-semibold">This Month Overview</span>
-          <span id="homeMonthBadge" class="text-[11px] bg-slate-800 text-yellow-400 px-2.5 py-0.5 rounded-full font-bold"></span>
-        </div>
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="bg-slate-800/70 rounded-xl p-2.5">
-            <p class="text-[11px] text-slate-400">Income</p>
-            <p id="homeIncome" class="text-base font-extrabold text-emerald-400 mt-0.5">₹0</p>
-            <p id="homeTripsCount" class="text-[10px] text-slate-400">0 Trips</p>
-          </div>
-          <div class="bg-slate-800/70 rounded-xl p-2.5">
-            <p class="text-[11px] text-slate-400">Expense</p>
-            <p id="homeExpense" class="text-base font-extrabold text-rose-400 mt-0.5">₹0</p>
-            <p id="homeExpCount" class="text-[10px] text-slate-400">0 Entries</p>
-          </div>
-          <div class="bg-slate-800/70 rounded-xl p-2.5">
-            <p class="text-[11px] text-slate-400">Net Profit</p>
-            <p id="homeProfit" class="text-base font-extrabold text-yellow-400 mt-0.5">₹0</p>
-            <p class="text-[10px] text-slate-400">Net</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Quick Action Buttons -->
-      <div class="grid grid-cols-2 gap-3">
-        <button onclick="openIncomeModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-3 font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
-          <i class="fa-solid fa-car-on"></i> Add Income
-        </button>
-        <button onclick="openExpenseModal()" class="bg-rose-600 hover:bg-rose-700 text-white rounded-xl py-3 font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
-          <i class="fa-solid fa-receipt"></i> Add Expense
-        </button>
-      </div>
-
-      <!-- My Fleet Header -->
-      <div class="flex items-center justify-between pt-1">
-        <div>
-          <h2 class="font-extrabold text-slate-800 text-base">My Fleet</h2>
-          <p class="text-[10px] text-slate-400">Tap any vehicle card for History & Options</p>
-        </div>
-        <div id="ownerFleetBtns" class="flex gap-2">
-          <button onclick="openVehicleModal()" class="text-xs font-bold bg-yellow-400 text-slate-900 px-3 py-1.5 rounded-lg shadow-sm">+ Add Vehicle</button>
-          <button onclick="openDriverModal()" class="text-xs font-bold bg-slate-900 text-white px-3 py-1.5 rounded-lg shadow-sm">+ Add Driver</button>
-        </div>
-      </div>
-
-      <!-- Vehicle Cards (Expandable Autolokate Style) -->
-      <div id="vehicleList" class="space-y-3"></div>
-
-      <!-- Drivers List (Owner Only) -->
-      <div id="driversSection" class="space-y-2.5 pt-2">
-        <h3 class="font-bold text-slate-700 text-sm">Drivers & Login Access</h3>
-        <div id="driverList" class="space-y-2"></div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 2: INCOME (DAILY SHEETS) ==================== -->
-    <section id="tab-income" class="hidden space-y-3.5">
-      <div class="bg-white rounded-2xl p-4 card-shadow">
-        <div class="flex justify-between items-center">
-          <div>
-            <p class="text-xs text-slate-500 font-semibold">Total Income</p>
-            <h2 id="incTotalAmount" class="text-2xl font-extrabold text-emerald-600">₹0</h2>
-          </div>
-          <button onclick="openIncomeModal()" class="bg-yellow-400 text-slate-900 px-3.5 py-2 rounded-xl text-xs font-extrabold shadow-sm">+ Add Trip</button>
-        </div>
-        <div id="incomeFilters" class="flex gap-2 overflow-x-auto no-scrollbar mt-3 pt-2.5 border-t border-slate-100"></div>
-      </div>
-      <div id="incomeList" class="space-y-2.5"></div>
-    </section>
-
-    <!-- ==================== TAB 3: EXPENSES ==================== -->
-    <section id="tab-expense" class="hidden space-y-3.5">
-      <div class="bg-white rounded-2xl p-4 card-shadow">
-        <div class="flex justify-between items-center mb-3">
-          <div>
-            <p class="text-xs text-slate-500 font-semibold">Total Spent</p>
-            <h2 id="expTotalAmount" class="text-2xl font-extrabold text-slate-900">₹0</h2>
-          </div>
-          <button onclick="openExpenseModal()" class="bg-yellow-400 text-slate-900 px-3.5 py-2 rounded-xl text-xs font-extrabold shadow-sm">+ Add Expense</button>
-        </div>
-        <div id="expCategoryTotals" class="grid grid-cols-4 gap-1.5 text-center mb-3"></div>
-        <div id="expenseFilters" class="flex gap-2 overflow-x-auto no-scrollbar pt-2.5 border-t border-slate-100"></div>
-      </div>
-      <div id="expenseList" class="space-y-2.5"></div>
-    </section>
-
-    <!-- ==================== TAB 4: ANALYTICS & BACKUP ==================== -->
-    <section id="tab-analytics" class="hidden space-y-3.5">
-      <div class="flex justify-between items-center">
-        <h2 class="font-extrabold text-slate-800 text-base">Analytics & Reports</h2>
-        <select id="analyticsPeriod" onchange="renderAnalytics()" class="bg-yellow-400 text-slate-900 text-xs font-extrabold px-3 py-1.5 rounded-lg outline-none">
-          <option value="month">This Month</option>
-          <option value="all">All Time</option>
+      <div class="input-group" style="margin-bottom:14px;">
+        <label>Select Vehicle</label>
+        <select id="globalVehicleFilter" onchange="renderCurrentSection()">
+          <option value="ALL">All Vehicles</option>
         </select>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 card-shadow">
-        <h3 class="font-bold text-sm text-slate-800 mb-3 flex items-center gap-2">
-          <i class="fa-solid fa-gauge-high text-slate-700"></i> Fuel & Running Efficiency
-        </h3>
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="bg-emerald-50 rounded-xl p-2.5">
-            <p class="text-[11px] text-emerald-700 font-semibold">Mileage</p>
-            <p id="anaMileage" class="text-sm font-extrabold text-emerald-800 mt-0.5">--</p>
-          </div>
-          <div class="bg-blue-50 rounded-xl p-2.5">
-            <p class="text-[11px] text-blue-700 font-semibold">Cost / KM</p>
-            <p id="anaCostKm" class="text-sm font-extrabold text-blue-800 mt-0.5">--</p>
-          </div>
-          <div class="bg-orange-50 rounded-xl p-2.5">
-            <p class="text-[11px] text-orange-700 font-semibold">Total Fuel</p>
-            <p id="anaFuelTotal" class="text-sm font-extrabold text-orange-800 mt-0.5">₹0</p>
-          </div>
+      <div class="nav-item active" onclick="showSection('dashboard')">🏠 Dashboard</div>
+      <div class="nav-item" onclick="showSection('trips')">🚕 Daily Trips (Income)</div>
+      <div class="nav-item" onclick="showSection('expenses')">⛽ Fuel & Expenses</div>
+      <div class="nav-item" onclick="showSection('service')">🔧 Service & Maintenance</div>
+      <div class="nav-item" onclick="showSection('reports')">📊 Summary & Reports</div>
+      <div class="nav-item" id="navVehicles" onclick="showSection('vehicles')">🚘 Vehicles & Drivers</div>
+      <a class="nav-item" href="https://fastrackerz.co.in/live" target="_blank">📍 Track Live GPS ↗</a>
+      <hr style="margin:12px 0; border:none; border-top:1px solid var(--border);" />
+      <div class="nav-item" style="color:var(--danger);" onclick="logout()">🚪 Logout</div>
+    </aside>
+
+    <main>
+      <!-- 1. DASHBOARD -->
+      <section id="sec-dashboard">
+        <div class="grid-2" style="margin-bottom:14px;">
+          <button class="btn btn-primary" onclick="showSection('trips')">+ Add Trip</button>
+          <button class="btn btn-success" onclick="showSection('expenses')">+ Add Fuel / Expense</button>
         </div>
-      </div>
 
-      <div class="bg-white rounded-2xl p-4 card-shadow">
-        <h3 class="font-bold text-sm text-slate-800 mb-3 flex items-center gap-2">
-          <i class="fa-solid fa-building text-emerald-600"></i> Company-wise Billing
-        </h3>
-        <div id="companyBillingList" class="divide-y divide-slate-100"></div>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 card-shadow">
-        <h3 class="font-bold text-sm text-slate-800 mb-3 flex items-center gap-2">
-          <i class="fa-solid fa-calendar-days text-indigo-600"></i> Month-by-Month Summary
-        </h3>
-        <div id="monthlySummaryList" class="divide-y divide-slate-100"></div>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 card-shadow">
-        <div class="flex justify-between items-center mb-3">
-          <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
-            <i class="fa-solid fa-cloud-arrow-up text-slate-700"></i> Google Sheet Backup
-          </h3>
-          <span class="text-[11px] bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full font-bold">Connected</span>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="fetchAllData()" class="py-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-rotate"></i> Sync Now
-          </button>
-          <a id="openSheetBtn" href="#" target="_blank" class="py-2.5 bg-yellow-400 text-slate-900 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-table"></i> Open Google Sheet
-          </a>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- BOTTOM NAVIGATION -->
-  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 px-2 py-1.5 shadow-lg">
-    <div class="max-w-3xl mx-auto grid grid-cols-5 items-center text-center">
-      <button onclick="switchTab('home')" id="nav-home" class="nav-btn text-slate-900 flex flex-col items-center py-1">
-        <i class="fa-solid fa-car text-lg"></i><span class="text-[10px] font-bold mt-0.5">Home</span>
-      </button>
-      <button onclick="switchTab('income')" id="nav-income" class="nav-btn text-slate-400 flex flex-col items-center py-1">
-        <i class="fa-solid fa-indian-rupee-sign text-lg"></i><span class="text-[10px] font-bold mt-0.5">Income</span>
-      </button>
-      <div class="flex justify-center -mt-7">
-        <button onclick="openModal('fabModal')" class="w-14 h-14 rounded-full bg-yellow-400 text-slate-900 flex items-center justify-center text-2xl fab-shadow border-4 border-white">
-          <i class="fa-solid fa-plus"></i>
-        </button>
-      </div>
-      <button onclick="switchTab('expense')" id="nav-expense" class="nav-btn text-slate-400 flex flex-col items-center py-1">
-        <i class="fa-solid fa-wallet text-lg"></i><span class="text-[10px] font-bold mt-0.5">Expenses</span>
-      </button>
-      <button onclick="switchTab('analytics')" id="nav-analytics" class="nav-btn text-slate-400 flex flex-col items-center py-1">
-        <i class="fa-solid fa-chart-column text-lg"></i><span class="text-[10px] font-bold mt-0.5">Analytics</span>
-      </button>
-    </div>
-  </nav>
-</div>
-
-<!-- ==================== NEW: VEHICLE ALL INCOME & EXPENSES HISTORY MODAL ==================== -->
-<div id="vehHistoryModal" class="hidden fixed inset-0 z-50 modal-bg flex items-end sm:items-center justify-center">
-  <div class="bg-slate-50 w-full max-w-lg rounded-t-3xl sm:rounded-2xl h-[90vh] flex flex-col overflow-hidden">
-    <!-- Modal Header -->
-    <div class="bg-slate-900 text-white px-4 py-3.5 flex justify-between items-center shrink-0">
-      <div>
-        <h3 id="vhTitle" class="font-extrabold text-sm">Vehicle History</h3>
-        <p class="text-[10px] text-yellow-400">All Income & Expenses (Tap Edit / Delete)</p>
-      </div>
-      <button onclick="closeModal('vehHistoryModal')" class="w-8 h-8 rounded-full bg-slate-800 text-white"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-
-    <!-- Summary Strip + Filter Chips -->
-    <div class="bg-white px-4 py-3 border-b border-slate-200 shrink-0 space-y-2.5">
-      <div class="grid grid-cols-3 gap-2 text-center text-xs">
-        <div class="bg-emerald-50 rounded-xl p-2"><p class="text-[10px] text-emerald-700">Total Income</p><p id="vhTotInc" class="font-extrabold text-emerald-700">₹0</p></div>
-        <div class="bg-rose-50 rounded-xl p-2"><p class="text-[10px] text-rose-700">Total Expense</p><p id="vhTotExp" class="font-extrabold text-rose-700">₹0</p></div>
-        <div class="bg-yellow-50 rounded-xl p-2"><p class="text-[10px] text-amber-800">Net Profit</p><p id="vhTotNet" class="font-extrabold text-amber-800">₹0</p></div>
-      </div>
-      <div class="flex gap-2">
-        <button onclick="setVehHistFilter('All')" id="vhf-All" class="vh-fbtn flex-1 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white">All</button>
-        <button onclick="setVehHistFilter('Income')" id="vhf-Income" class="vh-fbtn flex-1 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Income</button>
-        <button onclick="setVehHistFilter('Expense')" id="vhf-Expense" class="vh-fbtn flex-1 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Expenses</button>
-        <button onclick="setVehHistFilter('Service')" id="vhf-Service" class="vh-fbtn flex-1 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Service</button>
-      </div>
-    </div>
-
-    <!-- Scrollable Combined History List -->
-    <div id="vehHistoryList" class="flex-1 overflow-y-auto p-3.5 space-y-2.5"></div>
-  </div>
-</div>
-
-<!-- ==================== FAB QUICK MENU ==================== -->
-<div id="fabModal" class="hidden fixed inset-0 z-50 modal-bg flex items-end justify-center p-4" onclick="closeModal('fabModal')">
-  <div class="bg-white w-full max-w-md rounded-2xl p-4 space-y-2.5 mb-16" onclick="event.stopPropagation()">
-    <p class="text-xs font-bold text-slate-400 uppercase text-center">Quick Add</p>
-    <button onclick="closeModal('fabModal'); openIncomeModal();" class="w-full py-3 px-4 bg-emerald-50 text-emerald-700 rounded-xl font-bold flex items-center gap-3 text-sm">
-      <span class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center"><i class="fa-solid fa-taxi"></i></span> Add Daily Trip / Income
-    </button>
-    <button onclick="closeModal('fabModal'); openExpenseModal();" class="w-full py-3 px-4 bg-rose-50 text-rose-700 rounded-xl font-bold flex items-center gap-3 text-sm">
-      <span class="w-8 h-8 rounded-full bg-rose-600 text-white flex items-center justify-center"><i class="fa-solid fa-gas-pump"></i></span> Add Expense / Service
-    </button>
-    <button id="fabAddVeh" onclick="closeModal('fabModal'); openVehicleModal();" class="w-full py-3 px-4 bg-yellow-50 text-amber-800 rounded-xl font-bold flex items-center gap-3 text-sm">
-      <span class="w-8 h-8 rounded-full bg-yellow-400 text-slate-900 flex items-center justify-center"><i class="fa-solid fa-car-side"></i></span> Add Vehicle
-    </button>
-  </div>
-</div>
-
-<!-- ==================== INCOME MODAL ==================== -->
-<div id="incomeModal" class="hidden fixed inset-0 z-50 modal-bg flex items-end sm:items-center justify-center">
-  <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto p-5">
-    <div class="flex justify-between items-center mb-3">
-      <h3 id="incModalTitle" class="font-extrabold text-base">Add Daily Trip / Income</h3>
-      <button onclick="closeModal('incomeModal')" class="w-8 h-8 rounded-full bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <form onsubmit="saveIncome(event)" class="space-y-3">
-      <input type="hidden" id="incId" />
-      <div class="grid grid-cols-2 gap-2.5">
-        <div><label class="text-[11px] font-bold text-slate-500">Vehicle</label><select id="incVehicle" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm font-semibold"></select></div>
-        <div><label class="text-[11px] font-bold text-slate-500">Date</label><input type="date" id="incDate" required class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm font-semibold" /></div>
-      </div>
-      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center">
-        <label class="text-[11px] font-bold text-emerald-700 uppercase">Trip Amount (₹)</label>
-        <input type="number" id="incAmount" required placeholder="700" class="w-full bg-transparent text-center text-3xl font-extrabold text-emerald-700 outline-none" />
-      </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <div>
-          <label class="text-[11px] font-bold text-slate-500">Pickup / Drop</label>
-          <select id="incPickupDrop" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm font-semibold">
-            <option value="Pickup">Pickup</option>
-            <option value="Drop">Drop</option>
-          </select>
-        </div>
-        <div><label class="text-[11px] font-bold text-slate-500">Time</label><input type="time" id="incTime" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm font-semibold" /></div>
-      </div>
-      <div><label class="text-[11px] font-bold text-slate-500">Area</label><input type="text" id="incArea" required placeholder="e.g. Hastsal Uttam Nagar" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm" /></div>
-      <div>
-        <label class="text-[11px] font-bold text-slate-500">Company</label>
-        <div class="grid grid-cols-4 gap-1.5 mt-1">
-          <button type="button" onclick="selectCompany('AON')" class="comp-btn py-2 rounded-xl text-xs font-bold border" data-val="AON">AON</button>
-          <button type="button" onclick="selectCompany('10B')" class="comp-btn py-2 rounded-xl text-xs font-bold border" data-val="10B">10B</button>
-          <button type="button" onclick="selectCompany('Quinte')" class="comp-btn py-2 rounded-xl text-xs font-bold border" data-val="Quinte">Quinte</button>
-          <button type="button" onclick="selectCompany('Other')" class="comp-btn py-2 rounded-xl text-xs font-bold border" data-val="Other">Other +</button>
-        </div>
-        <input type="text" id="incCompanyOther" placeholder="Type custom company name..." class="hidden w-full mt-2 p-2.5 bg-yellow-50 border border-yellow-300 rounded-xl text-sm font-semibold" />
-      </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <div>
-          <label class="text-[11px] font-bold text-slate-500">Guard</label>
-          <select id="incGuard" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm font-semibold">
-            <option value="No">No</option><option value="Yes">Yes</option>
-          </select>
-        </div>
-        <div><label class="text-[11px] font-bold text-slate-500">Route ID</label><input type="text" id="incRouteId" placeholder="e.g. 207281" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm" /></div>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <div><label class="text-[11px] font-bold text-slate-500">Supervisor</label><input type="text" id="incSupervisor" placeholder="e.g. ABHI" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm" /></div>
-        <div><label class="text-[11px] font-bold text-slate-500">Toll / Parking (₹)</label><input type="number" id="incToll" value="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm" /></div>
-      </div>
-      <div><label class="text-[11px] font-bold text-slate-500">Remark</label><input type="text" id="incRemark" placeholder="Optional note" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm" /></div>
-      <div>
-        <label class="text-[11px] font-bold text-slate-500"><div class="space-y-2">
-  <label class="block text-sm font-medium">Duty Proof / Slip (Image)</label>
-  <div class="flex flex-wrap items-center gap-2">
-    <input id="dutyProofInput" type="file" accept="image/*" class="hidden" />
-    <button type="button" id="attachProofBtn" class="px-3 py-1.5 rounded border text-sm">
-      Attach Photo
-    </button>
-    <button type="button" id="removeProofBtn" style="display:none;" class="px-3 py-1.5 rounded border text-sm">
-  Remove
-</button>
-      Remove
-    </button>
-    <span id="dutyProofName" class="text-xs text-gray-500">No file chosen</span>
-  </div>
-  <img id="dutyProofPreview" alt="Slip preview" class="hidden max-h-32 rounded border object-contain" />
-</div></label>
-        <input type="file" id="incSlipFile" accept="image/*" class="w-full mt-1 text-xs" />
-        <input type="hidden" id="incExistingSlip" />
-      </div>
-      <button type="submit" id="incSaveBtn" class="w-full py-3.5 bg-yellow-400 text-slate-900 font-extrabold rounded-xl shadow-sm">Save Trip / Income</button>
-    </form>
-  </div>
-</div>
-
-<!-- ==================== EXPENSE & MAINTENANCE MODAL ==================== -->
-<div id="expenseModal" class="hidden fixed inset-0 z-50 modal-bg flex items-end sm:items-center justify-center">
-  <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto p-5">
-    <div class="flex justify-between items-center mb-3">
-      <h3 id="expModalTitle" class="font-extrabold text-base">Add Expense / Service</h3>
-      <button onclick="closeModal('expenseModal')" class="w-8 h-8 rounded-full bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <form onsubmit="saveExpense(event)" class="space-y-3">
-      <input type="hidden" id="expId" />
-      <div class="grid grid-cols-2 gap-2.5">
-        <div><label class="text-[11px] font-bold text-slate-500">Vehicle</label><select id="expVehicle" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm font-semibold"></select></div>
-        <div><label class="text-[11px] font-bold text-slate-500">Date</label><input type="date" id="expDate" required class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm font-semibold" /></div>
-      </div>
-      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3 text-center">
-        <label class="text-[11px] font-bold text-blue-700 uppercase">Expense Amount (₹)</label>
-        <input type="number" id="expAmount" required placeholder="550" class="w-full bg-transparent text-center text-3xl font-extrabold text-blue-700 outline-none" />
-      </div>
-      <div>
-        <label class="text-[11px] font-bold text-slate-500">Category</label>
-        <div class="flex flex-wrap gap-1.5 mt-1">
-          <button type="button" onclick="selectExpCat('CNG')" class="exp-cat-btn px-3 py-1.5 rounded-full text-xs font-bold border" data-val="CNG">CNG</button>
-          <button type="button" onclick="selectExpCat('Petrol')" class="exp-cat-btn px-3 py-1.5 rounded-full text-xs font-bold border" data-val="Petrol">Petrol</button>
-          <button type="button" onclick="selectExpCat('Service')" class="exp-cat-btn px-3 py-1.5 rounded-full text-xs font-bold border" data-val="Service">Service</button>
-          <button type="button" onclick="selectExpCat('Repairs')" class="exp-cat-btn px-3 py-1.5 rounded-full text-xs font-bold border" data-val="Repairs">Repairs</button>
-          <button type="button" onclick="selectExpCat('Tolls/EMI')" class="exp-cat-btn px-3 py-1.5 rounded-full text-xs font-bold border" data-val="Tolls/EMI">Tolls/EMI</button>
-          <button type="button" onclick="selectExpCat('Others')" class="exp-cat-btn px-3 py-1.5 rounded-full text-xs font-bold border" data-val="Others">Others</button>
-        </div>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <div><label class="text-[11px] font-bold text-slate-500">Odometer (km)</label><input type="number" id="expOdo" placeholder="233829" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm" /></div>
-        <div id="expQtyWrap"><label class="text-[11px] font-bold text-slate-500">Quantity (KG / Litre)</label><input type="number" step="0.01" id="expQty" placeholder="6.9" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm" /></div>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <div><label class="text-[11px] font-bold text-slate-500">Shop / Pump / Mechanic</label><input type="text" id="expShop" placeholder="e.g. Martin Motors / IGL" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm" /></div>
-        <div>
-          <label class="text-[11px] font-bold text-slate-500">Location (Auto GPS)</label>
-          <div class="flex gap-1 mt-1">
-            <input type="text" id="expLocation" placeholder="Area / GPS" class="w-full p-2.5 bg-slate-50 border rounded-xl text-xs" />
-            <button type="button" onclick="captureGPS()" class="px-2.5 bg-emerald-100 text-emerald-700 rounded-xl text-xs font-bold"><i class="fa-solid fa-location-crosshairs"></i></button>
+        <div class="card">
+          <div class="card-title">आज का हिसाब (Today)</div>
+          <div class="grid-2">
+            <div class="stat-box"><small>Today Earning</small><strong id="dashTodayEarn">₹0</strong></div>
+            <div class="stat-box"><small>Today Expense</small><strong id="dashTodayExp">₹0</strong></div>
           </div>
         </div>
-      </div>
 
-      <div id="checklistBox" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
-        <p class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5"><i class="fa-solid fa-clipboard-check text-blue-600"></i> Smart KM Maintenance Checklist</p>
-        <div id="checklistItems" class="space-y-2"></div>
-        <div class="flex gap-1.5 pt-1">
-          <input type="text" id="customCheckItem" placeholder="Add custom work / part..." class="flex-1 p-2 bg-white border rounded-lg text-xs" />
-          <button type="button" onclick="addCustomCheckItem()" class="px-3 bg-slate-900 text-white rounded-lg text-xs font-bold">+ Add</button>
+        <div class="card">
+          <div class="card-title">गाड़ियों की स्थिति (Vehicles)</div>
+          <div id="dashVehicleCards">लोड हो रहा है...</div>
         </div>
-      </div>
 
-      <div><label class="text-[11px] font-bold text-slate-500">Notes</label><input type="text" id="expNotes" placeholder="Extra details..." class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm" /></div>
-      <button type="submit" id="expSaveBtn" class="w-full py-3.5 bg-yellow-400 text-slate-900 font-extrabold rounded-xl shadow-sm">Save Expense</button>
-    </form>
-  </div>
-</div>
-
-<!-- ==================== VEHICLE MODAL ==================== -->
-<div id="vehicleModal" class="hidden fixed inset-0 z-50 modal-bg flex items-end sm:items-center justify-center">
-  <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto p-5">
-    <div class="flex justify-between items-center mb-3">
-      <h3 class="font-extrabold text-base">Add / Edit Vehicle</h3>
-      <button onclick="closeModal('vehicleModal')" class="w-8 h-8 rounded-full bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <form onsubmit="saveVehicle(event)" class="space-y-3">
-      <input type="hidden" id="vehId" />
-      <div class="grid grid-cols-2 gap-2.5">
-        <div><label class="text-[11px] font-bold text-slate-500">Model Name</label><input type="text" id="vehName" required placeholder="WagonR Tour H3" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm" /></div>
-        <div><label class="text-[11px] font-bold text-slate-500">Reg Number</label><input type="text" id="vehReg" required placeholder="DL1RTC5885" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm uppercase" /></div>
-      </div>
-      <div class="grid grid-cols-3 gap-2">
-        <div><label class="text-[11px] font-bold text-slate-500">Fuel</label><select id="vehFuel" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-xs font-bold"><option>CNG + Petrol</option><option>CNG</option><option>Petrol</option><option>Diesel</option></select></div>
-        <div><label class="text-[11px] font-bold text-slate-500">Odometer</label><input type="number" id="vehOdo" placeholder="233829" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm" /></div>
-        <div><label class="text-[11px] font-bold text-slate-500">Next Service</label><input type="number" id="vehNextSvc" placeholder="240000" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm" /></div>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <div><label class="text-[11px] font-bold text-slate-500">Insurance Expiry</label><input type="date" id="vehIns" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm" /></div>
-        <div><label class="text-[11px] font-bold text-slate-500">PUC Expiry</label><input type="date" id="vehPuc" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm" /></div>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <div><label class="text-[11px] font-bold text-slate-500">EMI Amount (₹)</label><input type="number" id="vehEmiAmt" placeholder="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm" /></div>
-        <div><label class="text-[11px] font-bold text-slate-500">EMI Due Day</label><input type="text" id="vehEmiDate" placeholder="e.g. 5th of Month" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm" /></div>
-      </div>
-      <button type="submit" class="w-full py-3.5 bg-yellow-400 text-slate-900 font-extrabold rounded-xl shadow-sm">Save Vehicle</button>
-    </form>
-  </div>
-</div>
-
-<!-- ==================== DRIVER MODAL ==================== -->
-<div id="driverModal" class="hidden fixed inset-0 z-50 modal-bg flex items-end sm:items-center justify-center">
-  <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto p-5">
-    <div class="flex justify-between items-center mb-3">
-      <h3 class="font-extrabold text-base">Add / Edit Driver</h3>
-      <button onclick="closeModal('driverModal')" class="w-8 h-8 rounded-full bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <form onsubmit="saveDriver(event)" class="space-y-3">
-      <input type="hidden" id="drvId" />
-      <div class="grid grid-cols-2 gap-2.5">
-        <div><label class="text-[11px] font-bold text-slate-500">Driver Name</label><input type="text" id="drvName" required placeholder="Rajesh Kumar" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm" /></div>
-        <div><label class="text-[11px] font-bold text-slate-500">Mobile Number</label><input type="tel" id="drvPhone" required placeholder="9876543210" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm" /></div>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <div><label class="text-[11px] font-bold text-slate-500">4-Digit Login PIN</label><input type="text" id="drvPin" maxlength="4" required placeholder="4321" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm font-bold" /></div>
-        <div><label class="text-[11px] font-bold text-slate-500">Assign Vehicle</label><select id="drvVehicle" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm font-semibold"></select></div>
-      </div>
-      <label class="flex items-center justify-between bg-slate-50 border rounded-xl p-3 cursor-pointer">
-        <div>
-          <p class="text-xs font-bold text-slate-800">Show Profit & Analytics to Driver</p>
-          <p class="text-[10px] text-slate-500">Allow driver to view earnings & profit for this vehicle</p>
+        <div class="card">
+          <div class="card-title">हाल की गतिविधियाँ (Recent 10)</div>
+          <div id="dashRecentList">कोई डेटा नहीं</div>
         </div>
-        <input type="checkbox" id="drvShowProfit" class="w-5 h-5 accent-emerald-600" />
-      </label>
-      <button type="submit" class="w-full py-3.5 bg-yellow-400 text-slate-900 font-extrabold rounded-xl shadow-sm">Save Driver</button>
-    </form>
-  </div>
-</div>
+      </section>
 
-<!-- ==================== DOCUMENTS MODAL ==================== -->
-<div id="docsModal" class="hidden fixed inset-0 z-50 modal-bg flex items-end sm:items-center justify-center">
-  <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto p-5 space-y-4">
-    <div class="flex justify-between items-center">
-      <h3 id="docsModalTitle" class="font-extrabold text-base">Documents</h3>
-      <button onclick="closeModal('docsModal')" class="w-8 h-8 rounded-full bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div id="docsList" class="space-y-2"></div>
-    <form onsubmit="saveDocument(event)" class="bg-slate-50 border rounded-2xl p-3.5 space-y-2.5">
-      <p class="text-xs font-extrabold text-slate-700">+ Add Extra Document (RC / Permit / Fitness / DL / Aadhar)</p>
-      <input type="hidden" id="docOwnerType" />
-      <input type="hidden" id="docOwnerRef" />
-      <div class="grid grid-cols-2 gap-2">
-        <input type="text" id="docName" required placeholder="Document Name" class="p-2 bg-white border rounded-xl text-xs" />
-        <input type="date" id="docExpiry" class="p-2 bg-white border rounded-xl text-xs" />
-      </div>
-      <input type="file" id="docFile" accept="image/*,.pdf" class="w-full text-xs" />
-      <button type="submit" id="docSaveBtn" class="w-full py-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold">Upload & Save Document</button>
-    </form>
-  </div>
-</div>
-
-<!-- ==================== SETTINGS MODAL ==================== -->
-<div id="settingsModal" class="hidden fixed inset-0 z-50 modal-bg flex items-center justify-center p-4">
-  <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4">
-    <div class="flex justify-between items-center">
-      <h3 class="font-extrabold text-base">App Settings</h3>
-      <button onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div id="ownerSettingsFields" class="space-y-3">
-      <div>
-        <label class="text-xs font-bold text-slate-500">Google Apps Script Web App URL (/exec)</label>
-        <input type="url" id="setScriptUrl" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-xs" />
-      </div>
-      <div>
-        <label class="text-xs font-bold text-slate-500">Change Owner 4-Digit PIN</label>
-        <input type="text" id="setOwnerPin" maxlength="4" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-sm font-bold" />
-      </div>
-      <button onclick="saveSettings()" class="w-full py-2.5 bg-yellow-400 text-slate-900 font-extrabold rounded-xl text-sm">Save Settings</button>
-    </div>
-    <button onclick="logout()" class="w-full py-2.5 bg-rose-50 text-rose-600 font-bold rounded-xl text-sm border border-rose-200">
-      <i class="fa-solid fa-right-from-bracket"></i> Logout
-    </button>
-  </div>
-</div>
-
-<script>
-// ==================== STATE & CONFIG ====================
-let SCRIPT_URL = localStorage.getItem('hts_script_url') || DEFAULT_SCRIPT_URL;
-let OWNER_PIN = localStorage.getItem('hts_owner_pin') || '1234';
-let currentUser = JSON.parse(localStorage.getItem('hts_session') || 'null');
-let loginRole = 'owner';
-
-let DB = { income: [], expense: [], vehicles: [], drivers: [], documents: [], sheetUrl: '#' };
-let activeIncFilter = 'All';
-let activeExpFilter = 'All';
-let selectedCompany = 'AON';
-let selectedExpCat = 'CNG';
-let expandedVehId = null;
-
-// Vehicle History Modal State
-let activeVehHistoryLabel = '';
-let activeVehHistFilter = 'All';
-
-const DEFAULT_CHECKLIST = [
-  'Engine Oil & Filter (10k km)',
-  'Engine Coolant (20k km)',
-  'CNG HP/LP Filters (20k km)',
-  'Spark Plugs (20k km)',
-  'Brake Caliper & Greasing',
-  'Tappet / Valve Clearance',
-  'Wheel Alignment & Balancing'
-];
-let currentChecklist = {};
-
-window.onload = () => {
-  if (currentUser) enterApp();
-  else fetchAllData(true);
-};
-
-function setLoginRole(role) {
-  loginRole = role;
-  document.getElementById('loginTabOwner').className = role === 'owner' ? 'py-2 rounded-full text-sm font-bold bg-slate-900 text-white transition' : 'py-2 rounded-full text-sm font-bold text-slate-500 transition';
-  document.getElementById('loginTabDriver').className = role === 'driver' ? 'py-2 rounded-full text-sm font-bold bg-slate-900 text-white transition' : 'py-2 rounded-full text-sm font-bold text-slate-500 transition';
-  document.getElementById('driverPhoneWrap').classList.toggle('hidden', role === 'owner');
-  document.getElementById('ownerPinHint').classList.toggle('hidden', role === 'driver');
-}
-
-function togglePinEye() {
-  const inp = document.getElementById('loginPin');
-  inp.type = inp.type === 'password' ? 'text' : 'password';
-}
-
-async function handleLogin(e) {
-  e.preventDefault();
-  const pin = document.getElementById('loginPin').value.trim();
-  const remember = document.getElementById('rememberMe').checked;
-
-  if (loginRole === 'owner') {
-    if (pin !== OWNER_PIN) return alert('Wrong Owner PIN! Default is 1234.');
-    currentUser = { role: 'owner', name: 'Himanshu', showProfit: true };
-  } else {
-    const phone = document.getElementById('loginPhone').value.trim();
-    if (!DB.drivers.length) await fetchAllData(true);
-    const drv = DB.drivers.find(d => d.Phone === phone && d.PIN === pin);
-    if (!drv) return alert('Invalid Driver Mobile Number or PIN!');
-    currentUser = { role: 'driver', name: drv.Name, vehicle: drv.AssignedVehicle, showProfit: drv.ShowProfit === 'Yes' };
-  }
-
-  if (remember) localStorage.setItem('hts_session', JSON.stringify(currentUser));
-  enterApp();
-}
-
-function enterApp() {
-  document.getElementById('loginScreen').classList.add('hidden');
-  document.getElementById('appShell').classList.remove('hidden');
-
-  const isOwner = currentUser.role === 'owner';
-  document.getElementById('ownerFleetBtns').classList.toggle('hidden', !isOwner);
-  document.getElementById('driversSection').classList.toggle('hidden', !isOwner);
-  document.getElementById('fabAddVeh').classList.toggle('hidden', !isOwner);
-  document.getElementById('homeOverviewCard').classList.toggle('hidden', !currentUser.showProfit);
-  document.getElementById('nav-analytics').classList.toggle('hidden', !currentUser.showProfit);
-  fetchAllData();
-}
-
-function logout() {
-  localStorage.removeItem('hts_session');
-  location.reload();
-}
-
-// ==================== API SYNC ====================
-async function fetchAllData(silent = false) {
-  if (!SCRIPT_URL || SCRIPT_URL.includes('PASTE_YOUR')) {
-    setSyncBadge('Set Script URL in Settings', 'bg-rose-400');
-    return;
-  }
-  if (!silent) {
-    document.getElementById('refreshIcon').classList.add('fa-spin');
-    setSyncBadge('Syncing...', 'bg-yellow-400');
-  }
-  try {
-    const res = await fetch(SCRIPT_URL);
-    const data = await res.json();
-    if (data.status === 'success') {
-      DB = data;
-      setSyncBadge('Synced with Google Sheet', 'bg-emerald-400');
-      document.getElementById('openSheetBtn').href = DB.sheetUrl || '#';
-      if (currentUser) {
-        renderAll();
-        if (!document.getElementById('vehHistoryModal').classList.contains('hidden')) {
-          renderVehHistoryList();
-        }
-      }
-    } else setSyncBadge('Sync Error', 'bg-rose-400');
-  } catch (err) {
-    setSyncBadge('Offline / URL Error', 'bg-rose-400');
-  } finally {
-    document.getElementById('refreshIcon').classList.remove('fa-spin');
-  }
-}
-
-async function postData(payload) {
-  const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
-  return await res.json();
-}
-
-function setSyncBadge(text, dotColor) {
-  const el = document.getElementById('syncStatus');
-  if (el) el.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor} inline-block"></span> ${text}`;
-}
-
-// ==================== ROLE FILTERS ====================
-function getVisibleVehicles() {
-  if (currentUser.role === 'owner') return DB.vehicles;
-  return DB.vehicles.filter(v => `${v.Name} (${v.RegNumber})` === currentUser.vehicle || v.RegNumber === currentUser.vehicle);
-}
-function getVisibleIncome() {
-  if (currentUser.role === 'owner') return DB.income;
-  return DB.income.filter(i => i.Vehicle === currentUser.vehicle);
-}
-function getVisibleExpense() {
-  if (currentUser.role === 'owner') return DB.expense;
-  return DB.expense.filter(e => e.Vehicle === currentUser.vehicle);
-}
-
-// ==================== RENDER ALL ====================
-function renderAll() {
-  renderHome();
-  renderIncome();
-  renderExpense();
-  if (currentUser.showProfit) renderAnalytics();
-}
-
-function toggleVehCard(id) {
-  expandedVehId = expandedVehId === id ? null : id;
-  renderHome();
-}
-
-function renderHome() {
-  const now = new Date();
-  const ym = now.toISOString().slice(0, 7);
-  document.getElementById('homeMonthBadge').innerText = now.toLocaleString('en-IN', { month: 'short', year: 'numeric' });
-
-  const inc = getVisibleIncome().filter(i => (i.Date || '').startsWith(ym));
-  const exp = getVisibleExpense().filter(e => (e.Date || '').startsWith(ym));
-  const totInc = inc.reduce((s, r) => s + Number(r.Amount || 0), 0);
-  const totExp = exp.reduce((s, r) => s + Number(r.Amount || 0), 0);
-
-  document.getElementById('homeIncome').innerText = '₹' + totInc.toLocaleString('en-IN');
-  document.getElementById('homeTripsCount').innerText = inc.length + ' Trips';
-  document.getElementById('homeExpense').innerText = '₹' + totExp.toLocaleString('en-IN');
-  document.getElementById('homeExpCount').innerText = exp.length + ' Entries';
-  document.getElementById('homeProfit').innerText = '₹' + (totInc - totExp).toLocaleString('en-IN');
-
-  // 15-Day Expiry Alerts
-  const alerts = [];
-  const checkDays = (dateStr, label) => {
-    if (!dateStr) return;
-    const diff = Math.ceil((new Date(dateStr) - now) / 86400000);
-    if (diff <= 15) alerts.push(`${label} ${diff < 0 ? 'expired' : 'expiring in ' + diff + 'd'}`);
-  };
-  getVisibleVehicles().forEach(v => {
-    checkDays(v.InsuranceExpiry, `${v.RegNumber} Insurance`);
-    checkDays(v.PucExpiry, `${v.RegNumber} PUC`);
-  });
-  DB.documents.forEach(d => checkDays(d.ExpiryDate, `${d.OwnerRef} ${d.DocName}`));
-
-  const alertBox = document.getElementById('expiryAlertBox');
-  if (alerts.length) {
-    alertBox.classList.remove('hidden');
-    document.getElementById('expiryAlertText').innerText = 'Alert: ' + alerts.slice(0, 3).join(' • ');
-  } else alertBox.classList.add('hidden');
-
-  // Expandable Vehicle Cards (Autolokate Style)
-  const vList = document.getElementById('vehicleList');
-  const vehicles = getVisibleVehicles();
-  if (!vehicles.length) {
-    vList.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 card-shadow">No vehicles added yet. Tap "+ Add Vehicle" to start.</div>`;
-  } else {
-    vList.innerHTML = vehicles.map(v => {
-      const vLabel = `${v.Name} (${v.RegNumber})`;
-      const drv = DB.drivers.find(d => d.AssignedVehicle === vLabel);
-      const pucDays = v.PucExpiry ? Math.ceil((new Date(v.PucExpiry) - now) / 86400000) : 999;
-      const insDays = v.InsuranceExpiry ? Math.ceil((new Date(v.InsuranceExpiry) - now) / 86400000) : 999;
-      const isOwner = currentUser.role === 'owner';
-      const isOpen = expandedVehId === v.ID;
-      return `
-      <div class="bg-white rounded-2xl p-4 card-shadow space-y-3 transition">
-        <!-- Tappable Top Header -->
-        <div onclick="toggleVehCard('${v.ID}')" class="cursor-pointer space-y-3">
-          <div class="flex justify-between items-start">
-            <div class="flex items-center gap-2.5">
-              <div class="w-10 h-10 rounded-xl bg-yellow-100 text-amber-700 flex items-center justify-center text-lg">
-                <i class="fa-solid fa-car-side"></i>
+      <!-- 2. DAILY TRIPS -->
+      <section id="sec-trips" class="hidden">
+        <div class="card">
+          <div class="card-title">
+            <span id="tripFormTitle">नई ट्रिप जोड़ें</span>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="tripCancelEdit" onclick="resetTripForm()">Cancel Edit</button>
+          </div>
+          <form onsubmit="saveTrip(event)">
+            <input type="hidden" id="tripEditId" />
+            <div class="grid-2">
+              <div class="input-group">
+                <label>तारीख (Date)</label>
+                <input type="date" id="tripDate" required />
               </div>
-              <div>
-                <h3 class="font-extrabold text-slate-900 text-base leading-tight">${v.Name}</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Odo: <b>${Number(v.Odometer || 0).toLocaleString('en-IN')} km</b> ${drv ? `• ${drv.Name}` : ''}</p>
+              <div class="input-group">
+                <label>गाड़ी (Vehicle)</label>
+                <select id="tripVehicle" required></select>
               </div>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-lg text-xs font-extrabold text-slate-800">${v.RegNumber}</span>
-              <i class="fa-solid fa-chevron-${isOpen ? 'up' : 'down'} text-slate-400 text-xs"></i>
+            <div class="grid-2">
+              <div class="input-group">
+                <label>कंपनी (Company)</label>
+                <select id="tripCompany">
+                  <option value="Aon">Aon</option>
+                  <option value="10B">10B (TenB)</option>
+                  <option value="Quint">Quint</option>
+                  <option value="Ola">Ola</option>
+                  <option value="Uber">Uber</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label>कमाई (Amount ₹)</label>
+                <input type="number" id="tripAmount" placeholder="0" required />
+              </div>
             </div>
-          </div>
-          <div class="grid grid-cols-4 gap-1.5 text-center text-[10px]">
-            <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-1.5"><p class="text-slate-500">Service</p><p class="font-bold text-emerald-700">${v.NextServiceKM ? v.NextServiceKM + 'k' : 'OK'}</p></div>
-            <div class="${insDays <= 15 ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-200'} border rounded-lg p-1.5"><p class="text-slate-500">Insurance</p><p class="font-bold ${insDays <= 15 ? 'text-rose-600' : 'text-emerald-700'}">${insDays <= 15 ? insDays + 'd left' : 'Valid'}</p></div>
-            <div class="${pucDays <= 15 ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-200'} border rounded-lg p-1.5"><p class="text-slate-500">PUC</p><p class="font-bold ${pucDays <= 15 ? 'text-rose-600' : 'text-emerald-700'}">${pucDays <= 15 ? pucDays + 'd left' : 'Valid'}</p></div>
-            <div class="bg-slate-50 border border-slate-200 rounded-lg p-1.5"><p class="text-slate-500">EMI</p><p class="font-bold text-slate-700">${v.EmiDate || 'None'}</p></div>
-          </div>
-        </div>
-
-        <!-- Expandable Autolokate Options -->
-        <div class="${isOpen ? 'block' : 'hidden'} pt-2.5 border-t border-slate-100 space-y-2.5">
-          <button onclick="openVehHistory('${vLabel}', 'All')" class="w-full py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-yellow-400 rounded-xl text-xs font-extrabold flex items-center justify-between shadow-sm">
-            <span class="flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left"></i> View All Income & Expenses</span>
-            <i class="fa-solid fa-arrow-right"></i>
-          </button>
-
-          <div class="grid grid-cols-3 gap-2 text-[11px]">
-            <button onclick="openVehHistory('${vLabel}', 'Service')" class="py-2 bg-blue-50 text-blue-700 rounded-xl font-bold flex flex-col items-center gap-1">
-              <i class="fa-solid fa-screwdriver-wrench"></i> Service Log
-            </button>
-            <button onclick="openDocsModal('Vehicle', '${v.RegNumber}')" class="py-2 bg-emerald-50 text-emerald-700 rounded-xl font-bold flex flex-col items-center gap-1">
-              <i class="fa-solid fa-folder-open"></i> Documents
-            </button>
-            <button onclick="openIncomeModal('${vLabel}')" class="py-2 bg-yellow-50 text-amber-800 rounded-xl font-bold flex flex-col items-center gap-1">
-              <i class="fa-solid fa-plus-circle"></i> Add Trip
-            </button>
-          </div>
-
-          ${isOwner ? `<div class="flex justify-end gap-4 pt-1 text-xs">
-            <button onclick='editVehicle(${JSON.stringify(v)})' class="text-slate-600 font-bold"><i class="fa-solid fa-pen"></i> Edit Vehicle</button>
-            <button onclick="deleteItem('deleteVehicle', '${v.ID}')" class="text-rose-500 font-bold"><i class="fa-solid fa-trash"></i> Delete</button>
-          </div>` : ''}
-        </div>
-      </div>`;
-    }).join('');
-  }
-
-  // Drivers List (Owner Only)
-  if (currentUser.role === 'owner') {
-    const dList = document.getElementById('driverList');
-    dList.innerHTML = DB.drivers.length ? DB.drivers.map(d => `
-      <div class="bg-white rounded-xl p-3 card-shadow flex justify-between items-center text-xs">
-        <div>
-          <p class="font-bold text-slate-900">${d.Name} <span class="text-slate-400 font-normal">(${d.Phone})</span></p>
-          <p class="text-[11px] text-slate-500">${d.AssignedVehicle || 'No Vehicle'} • PIN: <b>${d.PIN}</b> • Profit: <b>${d.ShowProfit}</b></p>
-        </div>
-        <div class="flex items-center gap-2.5">
-          <button onclick="openDocsModal('Driver', '${d.Name}')" class="text-blue-600 font-bold"><i class="fa-solid fa-id-card"></i> Docs</button>
-          <button onclick='editDriver(${JSON.stringify(d)})' class="text-slate-600"><i class="fa-solid fa-pen"></i></button>
-          <button onclick="deleteItem('deleteDriver', '${d.ID}')" class="text-rose-500"><i class="fa-solid fa-trash"></i></button>
-        </div>
-      </div>`).join('') : `<p class="text-xs text-slate-400">No drivers added yet.</p>`;
-  }
-}
-
-// ==================== NEW: VEHICLE COMBINED HISTORY MODAL ====================
-function openVehHistory(vLabel, filter = 'All') {
-  activeVehHistoryLabel = vLabel;
-  activeVehHistFilter = filter;
-  document.getElementById('vhTitle').innerText = vLabel;
-  setVehHistFilter(filter);
-  openModal('vehHistoryModal');
-}
-
-function setVehHistFilter(filter) {
-  activeVehHistFilter = filter;
-  ['All', 'Income', 'Expense', 'Service'].forEach(f => {
-    const btn = document.getElementById('vhf-' + f);
-    btn.className = f === filter
-      ? 'vh-fbtn flex-1 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white'
-      : 'vh-fbtn flex-1 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600';
-  });
-  renderVehHistoryList();
-}
-
-function renderVehHistoryList() {
-  const vIncs = getVisibleIncome().filter(i => i.Vehicle === activeVehHistoryLabel);
-  const vExps = getVisibleExpense().filter(e => e.Vehicle === activeVehHistoryLabel);
-
-  const totInc = vIncs.reduce((s, r) => s + Number(r.Amount || 0), 0);
-  const totExp = vExps.reduce((s, r) => s + Number(r.Amount || 0), 0);
-  document.getElementById('vhTotInc').innerText = '₹' + totInc.toLocaleString('en-IN');
-  document.getElementById('vhTotExp').innerText = '₹' + totExp.toLocaleString('en-IN');
-  document.getElementById('vhTotNet').innerText = '₹' + (totInc - totExp).toLocaleString('en-IN');
-
-  let combined = [];
-  if (activeVehHistFilter === 'All' || activeVehHistFilter === 'Income') {
-    vIncs.forEach(i => combined.push({ type: 'income', date: i.Date || '', raw: i }));
-  }
-  if (activeVehHistFilter === 'All' || activeVehHistFilter === 'Expense' || activeVehHistFilter === 'Service') {
-    vExps.forEach(e => {
-      if (activeVehHistFilter === 'Service' && e.Category !== 'Service' && e.Category !== 'Repairs') return;
-      combined.push({ type: 'expense', date: e.Date || '', raw: e });
-    });
-  }
-
-  // Sort newest first
-  combined.sort((a, b) => (b.date > a.date ? 1 : -1));
-
-  const isOwner = currentUser.role === 'owner';
-  const borderMap = { 'CNG': 'border-cng', 'Petrol': 'border-petrol', 'Service': 'border-service', 'Repairs': 'border-repairs', 'Tolls/EMI': 'border-tolls', 'Others': 'border-others' };
-  const box = document.getElementById('vehHistoryList');
-
-  if (!combined.length) {
-    box.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400">No entries found for this vehicle.</div>`;
-    return;
-  }
-
-  box.innerHTML = combined.map(item => {
-    if (item.type === 'income') {
-      const i = item.raw;
-      return `
-      <div class="bg-white rounded-2xl p-3.5 card-shadow border-income">
-        <div class="flex justify-between items-start">
-          <div>
-            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">Income • ${i.Company}</span>
-            <p class="font-extrabold text-sm text-slate-900 mt-1">${i.Area} (${i['Pickup/Drop']})</p>
-            <p class="text-[11px] text-slate-500">${i.Date} ${i.Time || ''} • Route: ${i['Route ID'] || '-'}</p>
-          </div>
-          <div class="text-right">
-            <p class="font-extrabold text-base text-emerald-600">+₹${Number(i.Amount || 0).toLocaleString('en-IN')}</p>
-            <div class="flex justify-end gap-2.5 mt-1.5">
-              ${i['Proof/Slip'] ? `<a href="${i['Proof/Slip']}" target="_blank" class="text-xs text-blue-600"><i class="fa-solid fa-image"></i></a>` : ''}
-              ${isOwner ? `<button onclick='editIncome(${JSON.stringify(i)})' class="text-xs text-blue-600"><i class="fa-solid fa-pen"></i></button>
-              <button onclick="deleteItem('deleteIncome', '${i.ID}')" class="text-xs text-rose-500"><i class="fa-solid fa-trash"></i></button>` : ''}
+            <div class="input-group">
+              <label>नोट्स (Notes)</label>
+              <input type="text" id="tripNotes" placeholder="ड्यूटी डिटेल / रूट" />
             </div>
+
+            <!-- PHOTO UPLOAD WIDGET (TRIP) -->
+            <div class="photo-box">
+              <label style="font-size:13px; font-weight:600; display:block; margin-bottom:8px;">ड्यूटी स्लिप / फोटो (Camera, Gallery या Google Drive)</label>
+              <div class="photo-actions">
+                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('tripCamInput').click()">📷 Camera</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('tripFileInput').click()">📁 Gallery / Drive</button>
+              </div>
+              <input type="file" id="tripCamInput" accept="image/*" capture="environment" class="hidden" onchange="onFilePicked('trip', this)" />
+              <input type="file" id="tripFileInput" accept="image/*,application/pdf" class="hidden" onchange="onFilePicked('trip', this)" />
+
+              <div id="tripPhotoPreview" class="photo-preview hidden"></div>
+              <div id="tripPhotoStatus" style="font-size:12px; color:#475569; margin-top:4px;"></div>
+
+              <div class="upload-row">
+                <button type="button" class="btn btn-success btn-sm hidden" id="tripUploadBtn" onclick="uploadSelectedFile('trip')" style="flex:1;">⬆️ Drive पर Upload करें</button>
+                <button type="button" class="btn btn-danger btn-sm hidden" id="tripRemoveBtn" onclick="removePhoto('trip')" style="flex:1;">❌ Photo हटाएँ</button>
+              </div>
+              <input type="hidden" id="tripPhotoUrl" />
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="tripSaveBtn">ट्रिप सेव करें</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">सभी ट्रिप्स</div>
+          <div id="tripsList"></div>
+        </div>
+      </section>
+
+      <!-- 3. FUEL & EXPENSES -->
+      <section id="sec-expenses" class="hidden">
+        <div class="card">
+          <div class="card-title">
+            <span id="expFormTitle">फ्यूल / खर्च जोड़ें</span>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="expCancelEdit" onclick="resetExpForm()">Cancel Edit</button>
+          </div>
+          <form onsubmit="saveExpense(event)">
+            <input type="hidden" id="expEditId" />
+            <div class="grid-2">
+              <div class="input-group">
+                <label>तारीख (Date)</label>
+                <input type="date" id="expDate" required />
+              </div>
+              <div class="input-group">
+                <label>गाड़ी (Vehicle)</label>
+                <select id="expVehicle" required></select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="input-group">
+                <label>कैटेगरी (Category)</label>
+                <select id="expCategory" onchange="toggleFuelFields()">
+                  <option value="Fuel">Fuel</option>
+                  <option value="Toll & Parking">Toll & Parking</option>
+                  <option value="Regular Service">Regular Service</option>
+                  <option value="Repair">Repair</option>
+                  <option value="EMI">EMI</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label>रकम (Amount ₹)</label>
+                <input type="number" id="expAmount" placeholder="0" required />
+              </div>
+            </div>
+            <div class="grid-2" id="fuelExtraFields">
+              <div class="input-group">
+                <label>Fuel Type</label>
+                <select id="expFuelType">
+                  <option value="CNG">CNG</option>
+                  <option value="Petrol">Petrol</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label>मात्रा (Kg / Litre)</label>
+                <input type="number" step="0.01" id="expQty" placeholder="उदा. 8.5" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="input-group">
+                <label>Odometer (Km)</label>
+                <input type="number" id="expOdo" placeholder="उदा. 85420" />
+              </div>
+              <div class="input-group">
+                <label>नोट्स (Notes)</label>
+                <input type="text" id="expNotes" placeholder="विवरण लिखें" />
+              </div>
+            </div>
+
+            <!-- PHOTO UPLOAD WIDGET (EXPENSE) -->
+            <div class="photo-box">
+              <label style="font-size:13px; font-weight:600; display:block; margin-bottom:8px;">बिल / रसीद फोटो (Camera, Gallery या Google Drive)</label>
+              <div class="photo-actions">
+                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('expCamInput').click()">📷 Camera</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('expFileInput').click()">📁 Gallery / Drive</button>
+              </div>
+              <input type="file" id="expCamInput" accept="image/*" capture="environment" class="hidden" onchange="onFilePicked('exp', this)" />
+              <input type="file" id="expFileInput" accept="image/*,application/pdf" class="hidden" onchange="onFilePicked('exp', this)" />
+
+              <div id="expPhotoPreview" class="photo-preview hidden"></div>
+              <div id="expPhotoStatus" style="font-size:12px; color:#475569; margin-top:4px;"></div>
+
+              <div class="upload-row">
+                <button type="button" class="btn btn-success btn-sm hidden" id="expUploadBtn" onclick="uploadSelectedFile('exp')" style="flex:1;">⬆️ Drive पर Upload करें</button>
+                <button type="button" class="btn btn-danger btn-sm hidden" id="expRemoveBtn" onclick="removePhoto('exp')" style="flex:1;">❌ Photo हटाएँ</button>
+              </div>
+              <input type="hidden" id="expPhotoUrl" />
+            </div>
+
+            <button type="submit" class="btn btn-success" id="expSaveBtn">खर्च सेव करें</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">सभी खर्च और फ्यूल</div>
+          <div id="expensesList"></div>
+        </div>
+      </section>
+
+      <!-- 4. SERVICE & MAINTENANCE -->
+      <section id="sec-service" class="hidden">
+        <div class="card">
+          <div class="card-title">Service & Maintenance जोड़ें</div>
+          <form onsubmit="saveService(event)">
+            <div class="grid-2">
+              <div class="input-group"><label>तारीख</label><input type="date" id="srvDate" required /></div>
+              <div class="input-group"><label>गाड़ी</label><select id="srvVehicle" required></select></div>
+            </div>
+            <div class="grid-2">
+              <div class="input-group">
+                <label>पार्ट / काम (Part)</label>
+                <input type="text" id="srvPart" placeholder="जैसे: Coolant, CNG Filter, Brake Pad" required />
+              </div>
+              <div class="input-group">
+                <label>एक्शन (Action)</label>
+                <select id="srvAction">
+                  <option value="Replace">Replace</option>
+                  <option value="Change">Change</option>
+                  <option value="Clean">Clean</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="input-group"><label>Odometer (Km)</label><input type="number" id="srvOdo" placeholder="Km" /></div>
+              <div class="input-group"><label>खर्च (₹)</label><input type="number" id="srvCost" placeholder="0" /></div>
+            </div>
+            <div class="input-group"><label>नोट्स</label><input type="text" id="srvNotes" placeholder="मैकेनिक / वर्कशॉप" /></div>
+            <button type="submit" class="btn btn-primary">सेव करें</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-title">सर्विस रिकॉर्ड</div>
+          <div id="serviceList"></div>
+        </div>
+      </section>
+
+      <!-- 5. SUMMARY & REPORTS -->
+      <section id="sec-reports" class="hidden">
+        <div class="card">
+          <div class="card-title">Summary & Reports</div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <button class="btn btn-outline btn-sm" onclick="setReportRange('today')">Today</button>
+            <button class="btn btn-outline btn-sm" onclick="setReportRange('month')">This Month</button>
+          </div>
+          <div class="grid-2">
+            <div class="input-group"><label>From Date</label><input type="date" id="repFrom" onchange="renderReports()" /></div>
+            <div class="input-group"><label>To Date</label><input type="date" id="repTo" onchange="renderReports()" /></div>
+          </div>
+
+          <div class="grid-2" style="margin-top:8px;">
+            <div class="stat-box"><small>Total Earning</small><strong id="repEarn">₹0</strong></div>
+            <div class="stat-box"><small>Total Expense</small><strong id="repExp">₹0</strong></div>
+            <div class="stat-box"><small>Net Profit</small><strong id="repProfit">₹0</strong></div>
+            <div class="stat-box"><small>Distance (Km)</small><strong id="repDist">0 km</strong></div>
+            <div class="stat-box"><small>Mileage</small><strong id="repMileage">0 km/unit</strong></div>
+            <div class="stat-box"><small>Cost (per km)</small><strong id="repCostKm">₹0</strong></div>
           </div>
         </div>
-      </div>`;
-    } else {
-      const e = item.raw;
-      return `
-      <div class="bg-white rounded-2xl p-3.5 card-shadow ${borderMap[e.Category] || 'border-others'}">
-        <div class="flex justify-between items-start">
-          <div class="pr-2">
-            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700">${e.Category}</span>
-            <p class="font-extrabold text-sm text-slate-900 mt-1">${e.Shop || e.Category} ${e.Quantity ? `• ${e.Quantity}` : ''}</p>
-            <p class="text-[11px] text-slate-500">${e.Date} ${e.Odometer ? `• ${e.Odometer} km` : ''}</p>
-            ${e.Checklist ? `<p class="text-[10px] text-blue-600 mt-0.5 font-semibold">${e.Checklist}</p>` : ''}
-          </div>
-          <div class="text-right shrink-0">
-            <p class="font-extrabold text-base text-rose-600">-₹${Number(e.Amount || 0).toLocaleString('en-IN')}</p>
-            ${isOwner ? `<div class="flex justify-end gap-2.5 mt-1.5">
-              <button onclick='editExpense(${JSON.stringify(e)})' class="text-xs text-blue-600"><i class="fa-solid fa-pen"></i></button>
-              <button onclick="deleteItem('deleteExpense', '${e.ID}')" class="text-xs text-rose-500"><i class="fa-solid fa-trash"></i></button>
-            </div>` : ''}
+
+        <div class="card">
+          <div class="card-title">Daily Fuel & Earning Report</div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>Date</th><th>Vehicle</th><th>Earning</th><th>Fuel</th><th>Toll & Parking</th></tr>
+              </thead>
+              <tbody id="repTableBody"></tbody>
+            </table>
           </div>
         </div>
-      </div>`;
+      </section>
+
+      <!-- 6. VEHICLES & DRIVERS -->
+      <section id="sec-vehicles" class="hidden">
+        <div class="card">
+          <div class="card-title">गाड़ी और ड्राइवर जोड़ें / एडिट करें</div>
+          <form onsubmit="saveVehicle(event)">
+            <input type="hidden" id="vehEditId" />
+            <div class="grid-2">
+              <div class="input-group"><label>गाड़ी नंबर</label><input type="text" id="vehReg" placeholder="DL1RTC5885" required /></div>
+              <div class="input-group"><label>मॉडल</label><input type="text" id="vehModel" placeholder="WagonR CNG" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="input-group"><label>ड्राइवर का नाम</label><input type="text" id="vehDriver" placeholder="Name" /></div>
+              <div class="input-group"><label>ड्राइवर मोबाइल</label><input type="tel" id="vehMobile" placeholder="लॉगिन नंबर" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="input-group"><label>ड्राइवर पासवर्ड</label><input type="text" id="vehPass" placeholder="लॉगिन पासवर्ड" /></div>
+              <div class="input-group"><label>EMI तारीख</label><input type="date" id="vehEmi" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="input-group"><label>Insurance Expiry</label><input type="date" id="vehIns" /></div>
+              <div class="input-group"><label>PUC Expiry</label><input type="date" id="vehPuc" /></div>
+            </div>
+            <div class="input-group"><label>Next Service (Km)</label><input type="number" id="vehNextSrv" placeholder="जैसे: 90000" /></div>
+            <button type="submit" class="btn btn-primary">गाड़ी सेव करें</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-title">रजिस्टर्ड गाड़ियाँ</div>
+          <div id="vehiclesList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // ========================================================
+    // यहाँ अपना Google Apps Script का Web App URL पेस्ट करें:
+    // ========================================================
+    const SCRIPT_URL = "YAHAN_APNA_APPS_SCRIPT_WEB_APP_URL_PASTE_KAREIN";
+
+    let currentUser = null;
+    let db = { trips: [], expenses: [], vehicles: [], service: [], docs: [] };
+    let activeSection = "dashboard";
+    let pendingFiles = { trip: null, exp: null };
+
+    const todayStr = () => new Date().toISOString().split("T")[0];
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 2800);
     }
-  }).join('');
-}
 
-// ==================== RENDER INCOME TAB ====================
-function renderIncome() {
-  const all = getVisibleIncome().slice().reverse();
-  const comps = ['All', 'AON', '10B', 'Quinte', 'Other'];
-  document.getElementById('incomeFilters').innerHTML = comps.map(c => `
-    <button onclick="activeIncFilter='${c}'; renderIncome();" class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap ${activeIncFilter === c ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'}">${c}</button>
-  `).join('');
+    function togglePass() {
+      const p = document.getElementById("loginPassword");
+      p.type = p.type === "password" ? "text" : "password";
+    }
+    function openForgotModal() { document.getElementById("forgotModal").classList.remove("hidden"); }
+    function closeForgotModal() { document.getElementById("forgotModal").classList.add("hidden"); }
 
-  const filtered = all.filter(i => {
-    if (activeIncFilter === 'All') return true;
-    if (activeIncFilter === 'Other') return !['AON', '10B', 'Quinte'].includes(i.Company);
-    return i.Company === activeIncFilter;
-  });
+    async function apiPost(payload) {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
 
-  document.getElementById('incTotalAmount').innerText = '₹' + filtered.reduce((s, r) => s + Number(r.Amount || 0), 0).toLocaleString('en-IN');
-  const isOwner = currentUser.role === 'owner';
+    // ================= AUTH =================
+    async function handleLogin(e) {
+      e.preventDefault();
+      const mobile = document.getElementById("loginMobile").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+      const btn = document.getElementById("loginBtn");
+      btn.disabled = true; btn.textContent = "जांच हो रही है...";
+      try {
+        const res = await apiPost({ action: "login", mobile, password });
+        if (res.status === "success") {
+          currentUser = res;
+          localStorage.setItem("hts_user", JSON.stringify(res));
+          initApp();
+        } else {
+          showToast(res.message || "लॉगिन फेल हो गया");
+        }
+      } catch (err) {
+        showToast("सर्वर से कनेक्ट नहीं हो सका! SCRIPT_URL चेक करें।");
+      }
+      btn.disabled = false; btn.textContent = "लॉगिन करें";
+    }
 
-  document.getElementById('incomeList').innerHTML = filtered.length ? filtered.map(i => `
-    <div class="bg-white rounded-2xl p-3.5 card-shadow border-income">
-      <div class="flex justify-between items-start">
-        <div>
-          <p class="font-extrabold text-sm text-slate-900">${i.Company} • ${i.Area}</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">${i.Date} • ${i['Pickup/Drop']} ${i.Time || ''} • Route: ${i['Route ID'] || '-'}</p>
-          <p class="text-[11px] text-slate-400">Sup: ${i.Supervisor || '-'} • Guard: ${i.Guard} • Toll: ₹${i['Toll / Parking'] || 0}</p>
-        </div>
-        <div class="text-right">
-          <p class="font-extrabold text-base text-emerald-600">₹${Number(i.Amount || 0).toLocaleString('en-IN')}</p>
-          <div class="flex justify-end gap-2 mt-1.5">
-            ${i['Proof/Slip'] ? `<a href="${i['Proof/Slip']}" target="_blank" class="text-xs text-blue-600"><i class="fa-solid fa-image"></i></a>` : ''}
-            ${isOwner ? `<button onclick='editIncome(${JSON.stringify(i)})' class="text-xs text-blue-600"><i class="fa-solid fa-pen"></i></button>
-            <button onclick="deleteItem('deleteIncome', '${i.ID}')" class="text-xs text-rose-500"><i class="fa-solid fa-trash"></i></button>` : ''}
+    function logout() {
+      localStorage.removeItem("hts_user");
+      currentUser = null;
+      document.getElementById("loginMobile").value = "";
+      document.getElementById("loginPassword").value = "";
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      toggleDrawer(false);
+    }
+
+    function initApp() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      document.getElementById("userDisplayName").textContent = currentUser.name;
+      document.getElementById("userRoleLabel").textContent = currentUser.role === "admin" ? "Admin" : "Driver (" + currentUser.assignedVehicle + ")";
+      if (currentUser.role !== "admin") {
+        document.getElementById("navVehicles").classList.add("hidden");
+      }
+      document.getElementById("tripDate").value = todayStr();
+      document.getElementById("expDate").value = todayStr();
+      document.getElementById("srvDate").value = todayStr();
+      setReportRange("month");
+      loadAllData();
+    }
+
+    async function loadAllData() {
+      showToast("डेटा सिंक हो रहा है...");
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+        if (data.status === "success") {
+          db = data;
+          populateVehicleSelects();
+          renderCurrentSection();
+          showToast("डेटा अपडेट हो गया ✓");
+        }
+      } catch (err) {
+        showToast("सिंक एरर! इंटरनेट या SCRIPT_URL चेक करें।");
+      }
+    }
+
+    // ================= NAVIGATION =================
+    function toggleDrawer(open) {
+      document.getElementById("drawer").classList.toggle("hidden", !open);
+      document.getElementById("drawerOverlay").classList.toggle("hidden", !open);
+    }
+
+    function showSection(name) {
+      activeSection = name;
+      ["dashboard", "trips", "expenses", "service", "reports", "vehicles"].forEach(s => {
+        document.getElementById("sec-" + s).classList.toggle("hidden", s !== name);
+      });
+      toggleDrawer(false);
+      renderCurrentSection();
+    }
+
+    function getSelectedVehicle() {
+      if (currentUser && currentUser.role !== "admin") return currentUser.assignedVehicle;
+      return document.getElementById("globalVehicleFilter").value || "ALL";
+    }
+
+    function populateVehicleSelects() {
+      const vehicles = db.vehicles || [];
+      const globalSel = document.getElementById("globalVehicleFilter");
+      const prev = globalSel.value;
+      globalSel.innerHTML = `<option value="ALL">All Vehicles</option>`;
+
+      const formIds = ["tripVehicle", "expVehicle", "srvVehicle"];
+      formIds.forEach(id => document.getElementById(id).innerHTML = "");
+
+      vehicles.forEach(v => {
+        if (currentUser.role !== "admin" && v.RegNo !== currentUser.assignedVehicle) return;
+        globalSel.innerHTML += `<option value="${v.RegNo}">${v.RegNo} (${v.Model || ""})</option>`;
+        formIds.forEach(id => {
+          document.getElementById(id).innerHTML += `<option value="${v.RegNo}">${v.RegNo}</option>`;
+        });
+      });
+
+      if (currentUser.role !== "admin") {
+        globalSel.value = currentUser.assignedVehicle;
+        globalSel.disabled = true;
+      } else if (prev) {
+        globalSel.value = prev;
+      }
+    }
+
+    function renderCurrentSection() {
+      renderDashboard();
+      renderTrips();
+      renderExpenses();
+      renderService();
+      renderReports();
+      renderVehicles();
+    }
+
+    // ================= PHOTO: CAMERA / GALLERY / DRIVE + UPLOAD + REMOVE =================
+    function onFilePicked(prefix, input) {
+      const file = input.files[0];
+      if (!file) return;
+      pendingFiles[prefix] = file;
+
+      const preview = document.getElementById(prefix + "PhotoPreview");
+      const status = document.getElementById(prefix + "PhotoStatus");
+      preview.classList.remove("hidden");
+
+      if (file.type.startsWith("image/")) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          preview.innerHTML = `<img src="${e.target.result}" alt="Preview" />`;
+        };
+        reader.readAsDataURL(file);
+      } else {
+        preview.innerHTML = `<div style="padding:10px; background:#e2e8f0; border-radius:8px;">📄 ${file.name}</div>`;
+      }
+
+      status.textContent = "चुनी गई फाइल: " + file.name + " (अब Upload बटन दबाएं)";
+      document.getElementById(prefix + "UploadBtn").classList.remove("hidden");
+      document.getElementById(prefix + "RemoveBtn").classList.remove("hidden");
+    }
+
+    async function uploadSelectedFile(prefix) {
+      const file = pendingFiles[prefix];
+      if (!file) return showToast("पहले कोई फोटो या फाइल चुनें");
+
+      const btn = document.getElementById(prefix + "UploadBtn");
+      const status = document.getElementById(prefix + "PhotoStatus");
+      btn.disabled = true; btn.textContent = "अपलोड हो रहा है...";
+
+      const reader = new FileReader();
+      reader.onload = async e => {
+        try {
+          const base64 = e.target.result.split(",")[1];
+          const res = await apiPost({
+            action: "uploadFile",
+            base64: base64,
+            mimeType: file.type || "image/jpeg",
+            fileName: prefix + "_" + Date.now() + "_" + file.name
+          });
+          if (res.status === "success") {
+            document.getElementById(prefix + "PhotoUrl").value = res.url;
+            status.innerHTML = `✅ Drive पर Upload हो गया! <a href="${res.url}" target="_blank">देखें</a>`;
+            btn.classList.add("hidden");
+            showToast("फोटो Google Drive में सेव हो गई ✓");
+          } else {
+            showToast("अपलोड फेल: " + res.message);
+          }
+        } catch (err) {
+          showToast("अपलोड एरर!");
+        }
+        btn.disabled = false; btn.textContent = "⬆️ Drive पर Upload करें";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removePhoto(prefix) {
+      pendingFiles[prefix] = null;
+      document.getElementById(prefix + "CamInput").value = "";
+      document.getElementById(prefix + "FileInput").value = "";
+      document.getElementById(prefix + "PhotoUrl").value = "";
+      document.getElementById(prefix + "PhotoPreview").innerHTML = "";
+      document.getElementById(prefix + "PhotoPreview").classList.add("hidden");
+      document.getElementById(prefix + "PhotoStatus").textContent = "फोटो हटा दी गई है।";
+      document.getElementById(prefix + "UploadBtn").classList.add("hidden");
+      document.getElementById(prefix + "RemoveBtn").classList.add("hidden");
+    }
+
+    function showExistingPhoto(prefix, url) {
+      removePhoto(prefix);
+      if (!url) return;
+      document.getElementById(prefix + "PhotoUrl").value = url;
+      document.getElementById(prefix + "PhotoStatus").innerHTML = `📎 पुरानी फाइल जुड़ी है: <a href="${url}" target="_blank">खोलें</a>`;
+      document.getElementById(prefix + "RemoveBtn").classList.remove("hidden");
+    }
+
+    // ================= DASHBOARD =================
+    function filterByVeh(arr) {
+      const sel = getSelectedVehicle();
+      return sel === "ALL" ? arr : arr.filter(x => x.Vehicle === sel);
+    }
+
+    function getStatusBadge(dateStr, label) {
+      if (!dateStr) return "";
+      const diff = Math.ceil((new Date(dateStr) - new Date()) / (1000 * 60 * 60 * 24));
+      if (diff < 0) return `<span class="badge badge-danger">${label}: Overdue</span>`;
+      if (diff <= 15) return `<span class="badge badge-warn">${label}: ${diff}d left</span>`;
+      return `<span class="badge badge-ok">${label}: OK</span>`;
+    }
+
+    function renderDashboard() {
+      const today = todayStr();
+      const trips = filterByVeh(db.trips || []);
+      const exps = filterByVeh(db.expenses || []);
+
+      const tEarn = trips.filter(t => t.Date === today).reduce((s, t) => s + Number(t.Amount || 0), 0);
+      const tExp = exps.filter(e => e.Date === today).reduce((s, e) => s + Number(e.Amount || 0), 0);
+      document.getElementById("dashTodayEarn").textContent = "₹" + tEarn;
+      document.getElementById("dashTodayExp").textContent = "₹" + tExp;
+
+      const vWrap = document.getElementById("dashVehicleCards");
+      const vehs = (db.vehicles || []).filter(v => getSelectedVehicle() === "ALL" || v.RegNo === getSelectedVehicle());
+      vWrap.innerHTML = vehs.length ? vehs.map(v => `
+        <div style="padding:10px; border:1px solid var(--border); border-radius:8px; margin-bottom:8px;">
+          <strong>${v.RegNo}</strong> <span style="font-size:12px; color:#64748b;">(${v.Model || ""})</span>
+          <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:5px;">
+            ${getStatusBadge(v.InsuranceExp, "Insurance")}
+            ${getStatusBadge(v.PUCExp, "PUC")}
+            ${getStatusBadge(v.EMIDate, "EMI")}
+            ${v.NextServiceKm ? `<span class="badge badge-ok">Next Srv: ${v.NextServiceKm} km</span>` : ""}
           </div>
         </div>
-      </div>
-    </div>`).join('') : `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400">No income entries found.</div>`;
-}
+      `).join("") : "<p style='font-size:13px; color:#64748b;'>पहले Vehicles मेन्यू में गाड़ी जोड़ें।</p>";
 
-// ==================== RENDER EXPENSES TAB ====================
-function renderExpense() {
-  const all = getVisibleExpense().slice().reverse();
-  const cats = ['All', 'CNG', 'Petrol', 'Service', 'Repairs', 'Tolls/EMI', 'Others'];
-  document.getElementById('expenseFilters').innerHTML = cats.map(c => `
-    <button onclick="activeExpFilter='${c}'; renderExpense();" class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap ${activeExpFilter === c ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'}">${c}</button>
-  `).join('');
+      const recent = [
+        ...trips.map(t => ({ ...t, _type: "Trip", _label: t.Company, _amt: "+₹" + t.Amount, _color: "var(--success)" })),
+        ...exps.map(e => ({ ...e, _type: "Expense", _label: e.Category, _amt: "-₹" + e.Amount, _color: "var(--danger)" }))
+      ].sort((a, b) => (b.Date || "").localeCompare(a.Date || "")).slice(0, 10);
 
-  const sumCat = cat => all.filter(e => e.Category === cat).reduce((s, r) => s + Number(r.Amount || 0), 0);
-  document.getElementById('expCategoryTotals').innerHTML = `
-    <div class="bg-emerald-50 rounded-xl p-1.5"><p class="text-[10px] text-emerald-700">CNG</p><p class="text-xs font-extrabold text-emerald-800">₹${sumCat('CNG')}</p></div>
-    <div class="bg-blue-50 rounded-xl p-1.5"><p class="text-[10px] text-blue-700">Service</p><p class="text-xs font-extrabold text-blue-800">₹${sumCat('Service')}</p></div>
-    <div class="bg-rose-50 rounded-xl p-1.5"><p class="text-[10px] text-rose-700">Repairs</p><p class="text-xs font-extrabold text-rose-800">₹${sumCat('Repairs')}</p></div>
-    <div class="bg-slate-100 rounded-xl p-1.5"><p class="text-[10px] text-slate-600">Others</p><p class="text-xs font-extrabold text-slate-800">₹${sumCat('Petrol') + sumCat('Tolls/EMI') + sumCat('Others')}</p></div>
-  `;
-
-  const filtered = activeExpFilter === 'All' ? all : all.filter(e => e.Category === activeExpFilter);
-  document.getElementById('expTotalAmount').innerText = '₹' + filtered.reduce((s, r) => s + Number(r.Amount || 0), 0).toLocaleString('en-IN');
-
-  const borderMap = { 'CNG': 'border-cng', 'Petrol': 'border-petrol', 'Service': 'border-service', 'Repairs': 'border-repairs', 'Tolls/EMI': 'border-tolls', 'Others': 'border-others' };
-  const isOwner = currentUser.role === 'owner';
-
-  document.getElementById('expenseList').innerHTML = filtered.length ? filtered.map(e => `
-    <div class="bg-white rounded-2xl p-3.5 card-shadow ${borderMap[e.Category] || 'border-others'}">
-      <div class="flex justify-between items-start">
-        <div class="pr-2">
-          <p class="font-extrabold text-sm text-slate-900">${e.Category} ${e.Quantity ? `• ${e.Quantity}` : ''} ${e.Shop ? `• ${e.Shop}` : ''}</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">${e.Date} ${e.Odometer ? `• ${e.Odometer} km` : ''} ${e.Location ? `• ${e.Location}` : ''}</p>
-          ${e.Checklist ? `<p class="text-[10px] text-blue-600 mt-0.5 font-semibold">${e.Checklist}</p>` : ''}
+      document.getElementById("dashRecentList").innerHTML = recent.length ? recent.map(r => `
+        <div class="list-item">
+          <div>
+            <strong>${r._label}</strong> <small>(${r.Vehicle})</small>
+            <div class="item-meta">${r.Date} • ${r.Notes || ""}</div>
+          </div>
+          <strong style="color:${r._color};">${r._amt}</strong>
         </div>
-        <div class="text-right shrink-0">
-          <p class="font-extrabold text-base text-slate-900">₹${Number(e.Amount || 0).toLocaleString('en-IN')}</p>
-          ${isOwner ? `<div class="flex justify-end gap-2.5 mt-1.5">
-            <button onclick='editExpense(${JSON.stringify(e)})' class="text-xs text-blue-600"><i class="fa-solid fa-pen"></i></button>
-            <button onclick="deleteItem('deleteExpense', '${e.ID}')" class="text-xs text-rose-500"><i class="fa-solid fa-trash"></i></button>
-          </div>` : ''}
+      `).join("") : "<p style='font-size:13px; color:#64748b;'>कोई एंट्री नहीं है।</p>";
+    }
+
+    // ================= TRIPS CRUD =================
+    async function saveTrip(e) {
+      e.preventDefault();
+      if (pendingFiles.trip && !document.getElementById("tripPhotoUrl").value) {
+        return showToast("पहले 'Drive पर Upload करें' बटन दबाएं या फोटो हटाएँ!");
+      }
+      const id = document.getElementById("tripEditId").value;
+      const data = {
+        ID: id || undefined,
+        Date: document.getElementById("tripDate").value,
+        Vehicle: document.getElementById("tripVehicle").value,
+        Company: document.getElementById("tripCompany").value,
+        Amount: document.getElementById("tripAmount").value,
+        Notes: document.getElementById("tripNotes").value,
+        PhotoURL: document.getElementById("tripPhotoUrl").value,
+        AddedBy: currentUser.name
+      };
+      showToast("सेव हो रहा है...");
+      const res = await apiPost({ action: id ? "update" : "add", sheet: "Daily Trips", id, data });
+      if (res.status === "success") {
+        resetTripForm();
+        loadAllData();
+      } else showToast("एरर: " + res.message);
+    }
+
+    function editTrip(id) {
+      const t = db.trips.find(x => String(x.ID) === String(id));
+      if (!t) return;
+      document.getElementById("tripEditId").value = t.ID;
+      document.getElementById("tripDate").value = t.Date;
+      document.getElementById("tripVehicle").value = t.Vehicle;
+      document.getElementById("tripCompany").value = t.Company;
+      document.getElementById("tripAmount").value = t.Amount;
+      document.getElementById("tripNotes").value = t.Notes;
+      showExistingPhoto("trip", t.PhotoURL);
+      document.getElementById("tripFormTitle").textContent = "ट्रिप एडिट करें";
+      document.getElementById("tripCancelEdit").classList.remove("hidden");
+      window.scrollTo(0, 0);
+    }
+
+    function resetTripForm() {
+      document.getElementById("tripEditId").value = "";
+      document.getElementById("tripAmount").value = "";
+      document.getElementById("tripNotes").value = "";
+      document.getElementById("tripDate").value = todayStr();
+      document.getElementById("tripFormTitle").textContent = "नई ट्रिप जोड़ें";
+      document.getElementById("tripCancelEdit").classList.add("hidden");
+      removePhoto("trip");
+    }
+
+    async function deleteRow(sheet, id) {
+      if (!confirm("क्या आप इस एंट्री को डिलीट करना चाहते हैं?")) return;
+      showToast("डिलीट हो रहा है...");
+      const res = await apiPost({ action: "delete", sheet, id });
+      if (res.status === "success") loadAllData();
+    }
+
+    function renderTrips() {
+      const list = filterByVeh(db.trips || []).slice().reverse();
+      document.getElementById("tripsList").innerHTML = list.length ? list.map(t => `
+        <div class="list-item">
+          <div>
+            <strong>${t.Company} — ₹${t.Amount}</strong>
+            <div class="item-meta">${t.Date} • ${t.Vehicle} ${t.Notes ? "• " + t.Notes : ""}</div>
+            ${t.PhotoURL ? `<a href="${t.PhotoURL}" target="_blank" style="font-size:12px;">📎 स्लिप देखें</a>` : ""}
+            <div class="item-actions">
+              <button class="btn btn-outline btn-sm" onclick="editTrip('${t.ID}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteRow('Daily Trips','${t.ID}')">Delete</button>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>`).join('') : `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400">No expenses found.</div>`;
-}
+      `).join("") : "<p style='font-size:13px; color:#64748b;'>कोई ट्रिप नहीं मिली।</p>";
+    }
 
-// ==================== RENDER ANALYTICS ====================
-function renderAnalytics() {
-  const period = document.getElementById('analyticsPeriod').value;
-  const ym = new Date().toISOString().slice(0, 7);
-  const inc = getVisibleIncome().filter(i => period === 'all' || (i.Date || '').startsWith(ym));
-  const exp = getVisibleExpense().filter(e => period === 'all' || (e.Date || '').startsWith(ym));
+    // ================= EXPENSES CRUD =================
+    function toggleFuelFields() {
+      const isFuel = document.getElementById("expCategory").value === "Fuel";
+      document.getElementById("fuelExtraFields").classList.toggle("hidden", !isFuel);
+    }
 
-  const fuelExp = exp.filter(e => e.Category === 'CNG' || e.Category === 'Petrol');
-  const fuelTotal = fuelExp.reduce((s, r) => s + Number(r.Amount || 0), 0);
-  const fuelQty = fuelExp.reduce((s, r) => s + Number(r.Quantity || 0), 0);
-  const odos = exp.map(e => Number(e.Odometer)).filter(n => n > 0).sort((a, b) => a - b);
-  const kmRun = odos.length >= 2 ? (odos[odos.length - 1] - odos[0]) : 0;
+    async function saveExpense(e) {
+      e.preventDefault();
+      if (pendingFiles.exp && !document.getElementById("expPhotoUrl").value) {
+        return showToast("पहले 'Drive पर Upload करें' बटन दबाएं या फोटो हटाएँ!");
+      }
+      const id = document.getElementById("expEditId").value;
+      const cat = document.getElementById("expCategory").value;
+      const data = {
+        ID: id || undefined,
+        Date: document.getElementById("expDate").value,
+        Vehicle: document.getElementById("expVehicle").value,
+        Category: cat,
+        FuelType: cat === "Fuel" ? document.getElementById("expFuelType").value : "",
+        Qty: cat === "Fuel" ? document.getElementById("expQty").value : "",
+        Odometer: document.getElementById("expOdo").value,
+        Amount: document.getElementById("expAmount").value,
+        Notes: document.getElementById("expNotes").value,
+        PhotoURL: document.getElementById("expPhotoUrl").value,
+        AddedBy: currentUser.name
+      };
+      showToast("सेव हो रहा है...");
+      const res = await apiPost({ action: id ? "update" : "add", sheet: "Expense", id, data });
+      if (res.status === "success") {
+        resetExpForm();
+        loadAllData();
+      } else showToast("एरर: " + res.message);
+    }
 
-  document.getElementById('anaFuelTotal').innerText = '₹' + fuelTotal.toLocaleString('en-IN');
-  document.getElementById('anaMileage').innerText = (kmRun > 0 && fuelQty > 0) ? (kmRun / fuelQty).toFixed(1) + ' km/u' : '--';
-  document.getElementById('anaCostKm').innerText = (kmRun > 0 && fuelTotal > 0) ? '₹' + (fuelTotal / kmRun).toFixed(2) : '--';
+    function editExpense(id) {
+      const e = db.expenses.find(x => String(x.ID) === String(id));
+      if (!e) return;
+      document.getElementById("expEditId").value = e.ID;
+      document.getElementById("expDate").value = e.Date;
+      document.getElementById("expVehicle").value = e.Vehicle;
+      document.getElementById("expCategory").value = e.Category;
+      toggleFuelFields();
+      document.getElementById("expFuelType").value = e.FuelType || "CNG";
+      document.getElementById("expQty").value = e.Qty || "";
+      document.getElementById("expOdo").value = e.Odometer || "";
+      document.getElementById("expAmount").value = e.Amount;
+      document.getElementById("expNotes").value = e.Notes || "";
+      showExistingPhoto("exp", e.PhotoURL);
+      document.getElementById("expFormTitle").textContent = "खर्च एडिट करें";
+      document.getElementById("expCancelEdit").classList.remove("hidden");
+      window.scrollTo(0, 0);
+    }
 
-  const compMap = {};
-  inc.forEach(i => {
-    const c = i.Company || 'Other';
-    if (!compMap[c]) compMap[c] = { trips: 0, amount: 0, toll: 0 };
-    compMap[c].trips++;
-    compMap[c].amount += Number(i.Amount || 0);
-    compMap[c].toll += Number(i['Toll / Parking'] || 0);
-  });
-  document.getElementById('companyBillingList').innerHTML = Object.keys(compMap).length ? Object.entries(compMap).map(([name, d]) => {
-    const msg = encodeURIComponent(`*Himanshu Taxi Service - Billing Summary*\nCompany: ${name}\nPeriod: ${period === 'month' ? ym : 'All Time'}\nTotal Trips: ${d.trips}\nToll/Parking: ₹${d.toll}\n*Total Billing: ₹${d.amount}*`);
-    return `
-      <div class="py-2.5 flex justify-between items-center">
-        <div>
-          <p class="font-bold text-sm text-slate-900">${name} <span class="text-xs font-normal text-slate-500">• ${d.trips} Trips</span></p>
-          <p class="font-extrabold text-sm text-emerald-600">₹${d.amount.toLocaleString('en-IN')}</p>
+    function resetExpForm() {
+      document.getElementById("expEditId").value = "";
+      document.getElementById("expAmount").value = "";
+      document.getElementById("expQty").value = "";
+      document.getElementById("expOdo").value = "";
+      document.getElementById("expNotes").value = "";
+      document.getElementById("expDate").value = todayStr();
+      document.getElementById("expFormTitle").textContent = "फ्यूल / खर्च जोड़ें";
+      document.getElementById("expCancelEdit").classList.add("hidden");
+      removePhoto("exp");
+    }
+
+    function renderExpenses() {
+      const list = filterByVeh(db.expenses || []).slice().reverse();
+      document.getElementById("expensesList").innerHTML = list.length ? list.map(e => `
+        <div class="list-item">
+          <div>
+            <strong>${e.Category} ${e.FuelType ? "(" + e.FuelType + " " + e.Qty + ")" : ""} — ₹${e.Amount}</strong>
+            <div class="item-meta">${e.Date} • ${e.Vehicle} ${e.Odometer ? "• Odo: " + e.Odometer : ""} ${e.Notes ? "• " + e.Notes : ""}</div>
+            ${e.PhotoURL ? `<a href="${e.PhotoURL}" target="_blank" style="font-size:12px;">📎 रसीद देखें</a>` : ""}
+            <div class="item-actions">
+              <button class="btn btn-outline btn-sm" onclick="editExpense('${e.ID}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteRow('Expense','${e.ID}')">Delete</button>
+            </div>
+          </div>
         </div>
-        <a href="https://wa.me/?text=${msg}" target="_blank" class="bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5">
-          <i class="fa-brands fa-whatsapp text-sm"></i> Share
-        </a>
-      </div>`;
-  }).join('') : `<p class="text-xs text-slate-400 py-2">No billing data yet.</p>`;
+      `).join("") : "<p style='font-size:13px; color:#64748b;'>कोई खर्च नहीं मिला।</p>";
+    }
 
-  const mMap = {};
-  getVisibleIncome().forEach(i => { const m = (i.Date || '').slice(0, 7) || 'Unknown'; if (!mMap[m]) mMap[m] = { inc: 0, exp: 0 }; mMap[m].inc += Number(i.Amount || 0); });
-  getVisibleExpense().forEach(e => { const m = (e.Date || '').slice(0, 7) || 'Unknown'; if (!mMap[m]) mMap[m] = { inc: 0, exp: 0 }; mMap[m].exp += Number(e.Amount || 0); });
-  document.getElementById('monthlySummaryList').innerHTML = Object.keys(mMap).sort().reverse().map(m => {
-    const d = mMap[m], net = d.inc - d.exp;
-    return `<div class="py-2.5 flex justify-between items-center text-xs"><span class="font-extrabold text-slate-800">${m}</span><span class="text-slate-500">In: ₹${d.inc} • Ex: ₹${d.exp}</span><span class="font-extrabold ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}">Net: ₹${net}</span></div>`;
-  }).join('') || `<p class="text-xs text-slate-400 py-2">No monthly data yet.</p>`;
-}
+    // ================= SERVICE =================
+    async function saveService(e) {
+      e.preventDefault();
+      const data = {
+        Date: document.getElementById("srvDate").value,
+        Vehicle: document.getElementById("srvVehicle").value,
+        PartName: document.getElementById("srvPart").value,
+        ActionType: document.getElementById("srvAction").value,
+        Odometer: document.getElementById("srvOdo").value,
+        Cost: document.getElementById("srvCost").value,
+        Notes: document.getElementById("srvNotes").value
+      };
+      showToast("सेव हो रहा है...");
+      const res = await apiPost({ action: "add", sheet: "Service", data });
+      if (res.status === "success") {
+        document.getElementById("srvPart").value = "";
+        document.getElementById("srvCost").value = "";
+        document.getElementById("srvNotes").value = "";
+        loadAllData();
+      }
+    }
 
-// ==================== MODALS & FORMS ====================
-function switchTab(tab) {
-  ['home', 'income', 'expense', 'analytics'].forEach(t => {
-    document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
-    document.getElementById('nav-' + t).className = t === tab ? 'nav-btn text-slate-900 flex flex-col items-center py-1' : 'nav-btn text-slate-400 flex flex-col items-center py-1';
-  });
-}
-function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function renderService() {
+      const list = filterByVeh(db.service || []).slice().reverse();
+      document.getElementById("serviceList").innerHTML = list.length ? list.map(s => `
+        <div class="list-item">
+          <div>
+            <strong>${s.PartName} (${s.ActionType})</strong> — ₹${s.Cost || 0}
+            <div class="item-meta">${s.Date} • ${s.Vehicle} • Odo: ${s.Odometer || "-"} ${s.Notes ? "• " + s.Notes : ""}</div>
+            <div class="item-actions">
+              <button class="btn btn-danger btn-sm" onclick="deleteRow('Service','${s.ID}')">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join("") : "<p style='font-size:13px; color:#64748b;'>कोई सर्विस रिकॉर्ड नहीं।</p>";
+    }
 
-function populateVehicleSelect(selectId, selectedVal = '') {
-  const sel = document.getElementById(selectId);
-  const vehs = getVisibleVehicles();
-  sel.innerHTML = vehs.length
-    ? vehs.map(v => `<option value="${v.Name} (${v.RegNumber})">${v.Name} (${v.RegNumber})</option>`).join('')
-    : `<option value="WagonR (DL1RTC5885)">WagonR (DL1RTC5885)</option>`;
-  if (selectedVal) sel.value = selectedVal;
-}
+    // ================= REPORTS =================
+    function setReportRange(type) {
+      const now = new Date();
+      const to = todayStr();
+      let from = to;
+      if (type === "month") {
+        from = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split("T")[0];
+      }
+      document.getElementById("repFrom").value = from;
+      document.getElementById("repTo").value = to;
+      renderReports();
+    }
 
-function selectCompany(val) {
-  selectedCompany = val;
-  document.querySelectorAll('.comp-btn').forEach(b => {
-    const active = b.dataset.val === val;
-    b.className = active ? 'comp-btn py-2 rounded-xl text-xs font-bold bg-slate-900 text-white border border-slate-900' : 'comp-btn py-2 rounded-xl text-xs font-bold bg-slate-50 text-slate-600 border border-slate-200';
-  });
-  document.getElementById('incCompanyOther').classList.toggle('hidden', val !== 'Other');
-}
+    function renderReports() {
+      const from = document.getElementById("repFrom").value;
+      const to = document.getElementById("repTo").value;
+      const inRange = d => (!from || d >= from) && (!to || d <= to);
 
-function openIncomeModal(preVeh = '') {
-  document.getElementById('incId').value = '';
-  document.getElementById('incModalTitle').innerText = 'Add Daily Trip / Income';
-  populateVehicleSelect('incVehicle', preVeh);
-  document.getElementById('incDate').value = new Date().toISOString().slice(0, 10);
-  document.getElementById('incAmount').value = '';
-  document.getElementById('incArea').value = '';
-  document.getElementById('incRouteId').value = '';
-  document.getElementById('incSupervisor').value = 'ABHI';
-  document.getElementById('incToll').value = '0';
-  document.getElementById('incRemark').value = '';
-  document.getElementById('incExistingSlip').value = '';
-  selectCompany('AON');
-  openModal('incomeModal');
-}
+      const trips = filterByVeh(db.trips || []).filter(t => inRange(t.Date));
+      const exps = filterByVeh(db.expenses || []).filter(e => inRange(e.Date));
 
-function editIncome(i) {
-  openIncomeModal(i.Vehicle);
-  document.getElementById('incModalTitle').innerText = 'Edit Trip / Income';
-  document.getElementById('incId').value = i.ID;
-  document.getElementById('incDate').value = i.Date;
-  document.getElementById('incAmount').value = i.Amount;
-  document.getElementById('incPickupDrop').value = i['Pickup/Drop'];
-  document.getElementById('incTime').value = i.Time;
-  document.getElementById('incArea').value = i.Area;
-  document.getElementById('incGuard').value = i.Guard;
-  document.getElementById('incRouteId').value = i['Route ID'];
-  document.getElementById('incSupervisor').value = i.Supervisor;
-  document.getElementById('incToll').value = i['Toll / Parking'];
-  document.getElementById('incRemark').value = i.Remark;
-  document.getElementById('incExistingSlip').value = i['Proof/Slip'] || '';
-  if (['AON', '10B', 'Quinte'].includes(i.Company)) selectCompany(i.Company);
-  else { selectCompany('Other'); document.getElementById('incCompanyOther').value = i.Company; }
-}
+      const totalEarn = trips.reduce((s, t) => s + Number(t.Amount || 0), 0);
+      const totalExp = exps.reduce((s, e) => s + Number(e.Amount || 0), 0);
+      const fuelQty = exps.filter(e => e.Category === "Fuel").reduce((s, e) => s + Number(e.Qty || 0), 0);
 
-async function saveIncome(e) {
-  e.preventDefault();
-  const btn = document.getElementById('incSaveBtn');
-  btn.disabled = true; btn.innerText = 'Saving...';
-  const id = document.getElementById('incId').value;
-  const company = selectedCompany === 'Other' ? (document.getElementById('incCompanyOther').value.trim() || 'Other') : selectedCompany;
-  const fileObj = await readFileBase64('incSlipFile');
-  await postData({
-    action: id ? 'updateIncome' : 'addIncome', id,
-    vehicle: document.getElementById('incVehicle').value,
-    date: document.getElementById('incDate').value,
-    amount: document.getElementById('incAmount').value,
-    pickupDrop: document.getElementById('incPickupDrop').value,
-    time: document.getElementById('incTime').value,
-    area: document.getElementById('incArea').value,
-    company,
-    guard: document.getElementById('incGuard').value,
-    routeId: document.getElementById('incRouteId').value,
-    supervisor: document.getElementById('incSupervisor').value,
-    tollParking: document.getElementById('incToll').value,
-    remark: document.getElementById('incRemark').value,
-    proofSlip: document.getElementById('incExistingSlip').value,
-    ...fileObj
-  });
-  btn.disabled = false; btn.innerText = 'Save Trip / Income';
-  closeModal('incomeModal');
-  fetchAllData();
-}
+      const odos = exps.map(e => Number(e.Odometer || 0)).filter(n => n > 0).sort((a, b) => a - b);
+      const dist = odos.length >= 2 ? (odos[odos.length - 1] - odos[0]) : 0;
+      const mileage = (dist > 0 && fuelQty > 0) ? (dist / fuelQty).toFixed(1) : "0";
+      const costKm = dist > 0 ? (totalExp / dist).toFixed(2) : "0";
 
-function selectExpCat(cat) {
-  selectedExpCat = cat;
-  document.querySelectorAll('.exp-cat-btn').forEach(b => {
-    const active = b.dataset.val === cat;
-    b.className = active ? 'exp-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-blue-600 text-white border border-blue-600' : 'exp-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-50 text-slate-600 border border-slate-200';
-  });
-  document.getElementById('checklistBox').classList.toggle('hidden', cat !== 'Service' && cat !== 'Repairs');
-  document.getElementById('expQtyWrap').classList.toggle('hidden', cat !== 'CNG' && cat !== 'Petrol');
-}
+      document.getElementById("repEarn").textContent = "₹" + totalEarn;
+      document.getElementById("repExp").textContent = "₹" + totalExp;
+      document.getElementById("repProfit").textContent = "₹" + (totalEarn - totalExp);
+      document.getElementById("repDist").textContent = dist + " km";
+      document.getElementById("repMileage").textContent = mileage + " km/unit";
+      document.getElementById("repCostKm").textContent = "₹" + costKm;
 
-function renderChecklistUI() {
-  const box = document.getElementById('checklistItems');
-  const items = Array.from(new Set([...DEFAULT_CHECKLIST, ...Object.keys(currentChecklist)]));
-  box.innerHTML = items.map(item => {
-    const status = currentChecklist[item] || '';
-    const btnCls = (s, col) => status === s ? `bg-${col}-600 text-white` : 'bg-white text-slate-500 border';
-    return `<div class="flex items-center justify-between gap-2 text-[11px] bg-white p-2 rounded-xl border border-slate-100">
-      <span class="font-semibold text-slate-700">${item}</span>
-      <div class="flex gap-1 shrink-0">
-        <button type="button" onclick="toggleCheck('${item}','Replace')" class="px-2 py-1 rounded-md font-bold ${btnCls('Replace','emerald')}">Replace</button>
-        <button type="button" onclick="toggleCheck('${item}','Clean')" class="px-2 py-1 rounded-md font-bold ${btnCls('Clean','blue')}">Clean</button>
-        <button type="button" onclick="toggleCheck('${item}','Inspect')" class="px-2 py-1 rounded-md font-bold ${btnCls('Inspect','amber')}">Inspect</button>
-      </div>
-    </div>`;
-  }).join('');
-}
-function toggleCheck(item, status) { currentChecklist[item] = currentChecklist[item] === status ? '' : status; renderChecklistUI(); }
-function addCustomCheckItem() {
-  const inp = document.getElementById('customCheckItem');
-  if (!inp.value.trim()) return;
-  currentChecklist[inp.value.trim()] = 'Replace'; inp.value = ''; renderChecklistUI();
-}
-function captureGPS() {
-  if (!navigator.geolocation) return alert('GPS not supported');
-  document.getElementById('expLocation').value = 'Getting GPS...';
-  navigator.geolocation.getCurrentPosition(
-    pos => { document.getElementById('expLocation').value = `GPS: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`; },
-    () => { document.getElementById('expLocation').value = ''; alert('Allow Location access'); }
-  );
-}
+      // Daily table
+      const byKey = {};
+      trips.forEach(t => {
+        const k = t.Date + "|" + t.Vehicle;
+        if (!byKey[k]) byKey[k] = { Date: t.Date, Vehicle: t.Vehicle, Earn: 0, Fuel: 0, Toll: 0 };
+        byKey[k].Earn += Number(t.Amount || 0);
+      });
+      exps.forEach(e => {
+        const k = e.Date + "|" + e.Vehicle;
+        if (!byKey[k]) byKey[k] = { Date: e.Date, Vehicle: e.Vehicle, Earn: 0, Fuel: 0, Toll: 0 };
+        if (e.Category === "Fuel") byKey[k].Fuel += Number(e.Amount || 0);
+        if (e.Category === "Toll & Parking") byKey[k].Toll += Number(e.Amount || 0);
+      });
 
-function openExpenseModal(preVeh = '') {
-  document.getElementById('expId').value = '';
-  document.getElementById('expModalTitle').innerText = 'Add Expense / Service';
-  populateVehicleSelect('expVehicle', preVeh);
-  document.getElementById('expDate').value = new Date().toISOString().slice(0, 10);
-  ['expAmount','expOdo','expQty','expShop','expLocation','expNotes'].forEach(id => document.getElementById(id).value = '');
-  currentChecklist = {}; renderChecklistUI(); selectExpCat('CNG');
-  openModal('expenseModal');
-}
+      const rows = Object.values(byKey).sort((a, b) => b.Date.localeCompare(a.Date));
+      document.getElementById("repTableBody").innerHTML = rows.length ? rows.map(r => `
+        <tr><td>${r.Date}</td><td>${r.Vehicle}</td><td>₹${r.Earn}</td><td>₹${r.Fuel}</td><td>₹${r.Toll}</td></tr>
+      `).join("") : `<tr><td colspan="5" style="text-align:center;">कोई डेटा नहीं</td></tr>`;
+    }
 
-function editExpense(e) {
-  openExpenseModal(e.Vehicle);
-  document.getElementById('expModalTitle').innerText = 'Edit Expense';
-  document.getElementById('expId').value = e.ID;
-  document.getElementById('expDate').value = e.Date;
-  document.getElementById('expAmount').value = e.Amount;
-  document.getElementById('expOdo').value = e.Odometer;
-  document.getElementById('expQty').value = e.Quantity;
-  document.getElementById('expShop').value = e.Shop;
-  document.getElementById('expLocation').value = e.Location;
-  document.getElementById('expNotes').value = e.Notes;
-  selectExpCat(e.Category || 'Others');
-}
+    // ================= VEHICLES CRUD =================
+    async function saveVehicle(e) {
+      e.preventDefault();
+      const id = document.getElementById("vehEditId").value;
+      const data = {
+        ID: id || undefined,
+        RegNo: document.getElementById("vehReg").value.trim().toUpperCase(),
+        Model: document.getElementById("vehModel").value,
+        DriverName: document.getElementById("vehDriver").value,
+        DriverMobile: document.getElementById("vehMobile").value,
+        DriverPass: document.getElementById("vehPass").value,
+        EMIDate: document.getElementById("vehEmi").value,
+        InsuranceExp: document.getElementById("vehIns").value,
+        PUCExp: document.getElementById("vehPuc").value,
+        NextServiceKm: document.getElementById("vehNextSrv").value
+      };
+      showToast("गाड़ी सेव हो रही है...");
+      const res = await apiPost({ action: id ? "update" : "add", sheet: "Vehicles", id, data });
+      if (res.status === "success") {
+        document.getElementById("vehEditId").value = "";
+        e.target.reset();
+        loadAllData();
+      }
+    }
 
-async function saveExpense(e) {
-  e.preventDefault();
-  const btn = document.getElementById('expSaveBtn');
-  btn.disabled = true; btn.innerText = 'Saving...';
-  const id = document.getElementById('expId').value;
-  const checkStr = Object.entries(currentChecklist).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(' | ');
-  await postData({
-    action: id ? 'updateExpense' : 'addExpense', id,
-    vehicle: document.getElementById('expVehicle').value,
-    date: document.getElementById('expDate').value,
-    category: selectedExpCat,
-    amount: document.getElementById('expAmount').value,
-    quantity: document.getElementById('expQty').value,
-    odometer: document.getElementById('expOdo').value,
-    shop: document.getElementById('expShop').value,
-    location: document.getElementById('expLocation').value,
-    checklist: checkStr,
-    notes: document.getElementById('expNotes').value
-  });
-  btn.disabled = false; btn.innerText = 'Save Expense';
-  closeModal('expenseModal');
-  fetchAllData();
-}
+    function editVehicle(id) {
+      const v = db.vehicles.find(x => String(x.ID) === String(id));
+      if (!v) return;
+      document.getElementById("vehEditId").value = v.ID;
+      document.getElementById("vehReg").value = v.RegNo;
+      document.getElementById("vehModel").value = v.Model;
+      document.getElementById("vehDriver").value = v.DriverName;
+      document.getElementById("vehMobile").value = v.DriverMobile;
+      document.getElementById("vehPass").value = v.DriverPass;
+      document.getElementById("vehEmi").value = v.EMIDate;
+      document.getElementById("vehIns").value = v.InsuranceExp;
+      document.getElementById("vehPuc").value = v.PUCExp;
+      document.getElementById("vehNextSrv").value = v.NextServiceKm;
+      window.scrollTo(0, 0);
+    }
 
-function openVehicleModal() {
-  document.getElementById('vehId').value = '';
-  ['vehName','vehReg','vehOdo','vehNextSvc','vehIns','vehPuc','vehEmiAmt','vehEmiDate'].forEach(id => document.getElementById(id).value = '');
-  openModal('vehicleModal');
-}
-function editVehicle(v) {
-  openVehicleModal();
-  document.getElementById('vehId').value = v.ID;
-  document.getElementById('vehName').value = v.Name;
-  document.getElementById('vehReg').value = v.RegNumber;
-  document.getElementById('vehFuel').value = v.FuelType;
-  document.getElementById('vehOdo').value = v.Odometer;
-  document.getElementById('vehNextSvc').value = v.NextServiceKM;
-  document.getElementById('vehIns').value = v.InsuranceExpiry;
-  document.getElementById('vehPuc').value = v.PucExpiry;
-  document.getElementById('vehEmiAmt').value = v.EmiAmount;
-  document.getElementById('vehEmiDate').value = v.EmiDate;
-}
-async function saveVehicle(e) {
-  e.preventDefault();
-  const id = document.getElementById('vehId').value;
-  await postData({
-    action: id ? 'updateVehicle' : 'addVehicle', id,
-    name: document.getElementById('vehName').value,
-    regNumber: document.getElementById('vehReg').value.toUpperCase(),
-    fuelType: document.getElementById('vehFuel').value,
-    odometer: document.getElementById('vehOdo').value,
-    nextServiceKM: document.getElementById('vehNextSvc').value,
-    insuranceExpiry: document.getElementById('vehIns').value,
-    pucExpiry: document.getElementById('vehPuc').value,
-    emiAmount: document.getElementById('vehEmiAmt').value,
-    emiDate: document.getElementById('vehEmiDate').value
-  });
-  closeModal('vehicleModal'); fetchAllData();
-}
+    function renderVehicles() {
+      const list = db.vehicles || [];
+      document.getElementById("vehiclesList").innerHTML = list.length ? list.map(v => `
+        <div class="list-item">
+          <div>
+            <strong>${v.RegNo}</strong> (${v.Model || ""})
+            <div class="item-meta">Driver: ${v.DriverName || "-"} (${v.DriverMobile || "-"})</div>
+            <div class="item-actions">
+              <button class="btn btn-outline btn-sm" onclick="editVehicle('${v.ID}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteRow('Vehicles','${v.ID}')">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join("") : "<p style='font-size:13px; color:#64748b;'>कोई गाड़ी नहीं जुड़ी है।</p>";
+    }
 
-function openDriverModal() {
-  document.getElementById('drvId').value = '';
-  ['drvName','drvPhone','drvPin'].forEach(id => document.getElementById(id).value = '');
-  document.getElementById('drvShowProfit').checked = false;
-  populateVehicleSelect('drvVehicle');
-  openModal('driverModal');
-}
-function editDriver(d) {
-  openDriverModal();
-  document.getElementById('drvId').value = d.ID;
-  document.getElementById('drvName').value = d.Name;
-  document.getElementById('drvPhone').value = d.Phone;
-  document.getElementById('drvPin').value = d.PIN;
-  populateVehicleSelect('drvVehicle', d.AssignedVehicle);
-  document.getElementById('drvShowProfit').checked = d.ShowProfit === 'Yes';
-}
-async function saveDriver(e) {
-  e.preventDefault();
-  const id = document.getElementById('drvId').value;
-  await postData({
-    action: id ? 'updateDriver' : 'addDriver', id,
-    name: document.getElementById('drvName').value,
-    phone: document.getElementById('drvPhone').value,
-    pin: document.getElementById('drvPin').value,
-    assignedVehicle: document.getElementById('drvVehicle').value,
-    showProfit: document.getElementById('drvShowProfit').checked
-  });
-  closeModal('driverModal'); fetchAllData();
-}
-
-function openDocsModal(ownerType, ownerRef) {
-  document.getElementById('docOwnerType').value = ownerType;
-  document.getElementById('docOwnerRef').value = ownerRef;
-  document.getElementById('docsModalTitle').innerText = `${ownerType} Docs: ${ownerRef}`;
-  const docs = DB.documents.filter(d => d.OwnerRef === ownerRef);
-  const isOwner = currentUser.role === 'owner';
-  document.getElementById('docsList').innerHTML = docs.length ? docs.map(d => `
-    <div class="bg-slate-50 border rounded-xl p-2.5 flex justify-between items-center text-xs">
-      <div><p class="font-bold text-slate-800">${d.DocName}</p><p class="text-[10px] text-slate-500">Expiry: ${d.ExpiryDate || 'N/A'}</p></div>
-      <div class="flex gap-2.5 items-center">
-        ${d.FileUrl ? `<a href="${d.FileUrl}" target="_blank" class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded-lg font-bold">View</a>` : ''}
-        ${isOwner ? `<button onclick="deleteItem('deleteDocument','${d.ID}')" class="text-rose-500"><i class="fa-solid fa-trash"></i></button>` : ''}
-      </div>
-    </div>`).join('') : `<p class="text-xs text-slate-400 text-center py-2">No documents uploaded yet.</p>`;
-  openModal('docsModal');
-}
-
-async function saveDocument(e) {
-  e.preventDefault();
-  const btn = document.getElementById('docSaveBtn');
-  btn.disabled = true; btn.innerText = 'Uploading...';
-  const fileObj = await readFileBase64('docFile');
-  await postData({
-    action: 'addDocument',
-    ownerType: document.getElementById('docOwnerType').value,
-    ownerRef: document.getElementById('docOwnerRef').value,
-    docName: document.getElementById('docName').value,
-    expiryDate: document.getElementById('docExpiry').value,
-    ...fileObj
-  });
-  btn.disabled = false; btn.innerText = 'Upload & Save Document';
-  document.getElementById('docName').value = '';
-  closeModal('docsModal'); fetchAllData();
-}
-
-async function deleteItem(action, id) {
-  if (!confirm('Are you sure you want to delete this entry?')) return;
-  await postData({ action, id });
-  fetchAllData();
-}
-
-function openSettingsModal() {
-  document.getElementById('ownerSettingsFields').classList.toggle('hidden', currentUser.role !== 'owner');
-  document.getElementById('setScriptUrl').value = SCRIPT_URL;
-  document.getElementById('setOwnerPin').value = OWNER_PIN;
-  openModal('settingsModal');
-}
-function saveSettings() {
-  SCRIPT_URL = document.getElementById('setScriptUrl').value.trim();
-  OWNER_PIN = document.getElementById('setOwnerPin').value.trim() || '1234';
-  localStorage.setItem('hts_script_url', SCRIPT_URL);
-  localStorage.setItem('hts_owner_pin', OWNER_PIN);
-  closeModal('settingsModal'); fetchAllData();
-}
-function readFileBase64(inputId) {
-  return new Promise(resolve => {
-    const file = document.getElementById(inputId).files[0];
-    if (!file) return resolve({});
-    const reader = new FileReader();
-    reader.onload = () => resolve({ fileData: reader.result, fileName: file.name, mimeType: file.type });
-    reader.readAsDataURL(file);
-  });
-}
-</script>
+    // Auto-login if session saved
+    window.onload = () => {
+      const saved = localStorage.getItem("hts_user");
+      if (saved) {
+        currentUser = JSON.parse(saved);
+        initApp();
+      }
+    };
+  </script>
 </body>
 </html>
